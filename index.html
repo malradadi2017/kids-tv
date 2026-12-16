@@ -25,7 +25,7 @@
       --pink: #ec4899;
       --border: #e2e8f0;
       --focus-ring: #f59e0b;
-      --focus-glow: rgba(245, 158, 11, 0.5);
+      --focus-glow: rgba(245, 158, 11, 0.55);
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
     }
 
@@ -85,7 +85,6 @@
       margin: 0 auto;
     }
 
-    /* Local file notice banner */
     #localOriginBanner {
       display: none;
       background: #fffbeb;
@@ -105,7 +104,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 18px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       flex-wrap: wrap;
     }
 
@@ -182,12 +181,67 @@
       color: #ffffff;
     }
 
-    .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus {
+    .pill-btn.parent-open {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus, .ctrl-btn:focus, .pin-key:focus {
       outline: none;
       border-color: var(--focus-ring) !important;
-      box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.2) !important;
-      transform: scale(1.05) translateY(-2px);
-      z-index: 10;
+      box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.25) !important;
+      transform: scale(1.06) translateY(-2px);
+      z-index: 20;
+    }
+
+    /* Parent Control Drawer */
+    #parentDrawer {
+      display: none;
+      background: var(--surface);
+      border: 3px solid #ef4444;
+      border-radius: 24px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #parentDrawer.open {
+      display: flex;
+    }
+
+    .parent-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .parent-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timer-pill {
+      background: #fef3c7;
+      color: #92400e;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2px solid #f59e0b;
+      display: none;
+    }
+
+    .timer-pill.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .category-bar {
@@ -321,33 +375,34 @@
       justify-content: space-between;
     }
 
-    .hide-live-btn {
+    .hide-item-btn {
       display: none;
       margin-top: 10px;
       background: #ef4444;
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 8px;
+      padding: 9px;
       font-family: 'Fredoka', sans-serif;
       font-weight: 600;
       cursor: pointer;
     }
 
-    body.parent-unlocked .hide-live-btn {
+    body.parent-unlocked .hide-item-btn {
       display: block;
     }
 
+    /* Modals (Episode Picker, PIN Pad, Bedtime Lock) */
     .overlay-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       backdrop-filter: blur(8px);
-      z-index: 80;
+      z-index: 90;
       align-items: center;
       justify-content: center;
-      padding: 28px;
+      padding: 24px;
     }
 
     .overlay-modal.open {
@@ -429,6 +484,48 @@
       color: var(--muted);
     }
 
+    /* D-Pad TV Remote PIN Pad */
+    .pin-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 28px;
+      padding: 28px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .pin-dots {
+      font-size: 2rem;
+      letter-spacing: 12px;
+      margin: 14px 0 20px;
+      min-height: 44px;
+      font-family: 'Fredoka', sans-serif;
+      color: var(--primary);
+    }
+
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .pin-key {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      padding: 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       KID-LOCKED FULLSCREEN THEATER WITH GLASS SHIELD & CUSTOM CONTROLS
+       ===================================================================== */
     #theaterOverlay {
       display: none;
       position: fixed;
@@ -442,72 +539,162 @@
       display: flex;
     }
 
-    #ytPlayerWrap, #hlsVideo {
+    /* Strictly block all clicks & focus inside the YouTube iframe */
+    #ytPlayerWrap {
+      position: relative;
       width: 100%;
       height: 100%;
-      border: none;
       background: #000;
+      pointer-events: none;
     }
 
     #ytPlayerWrap iframe {
       width: 100%;
       height: 100%;
       border: none;
+      pointer-events: none !important;
     }
 
-    #theaterHud {
+    #hlsVideo {
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+
+    /* Fullscreen Glass Shield — intercepts every tap/click so YouTube links NEVER open */
+    #kidGlassShield {
+      position: absolute;
+      inset: 0;
+      z-index: 152;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Solid Top Mask hides YouTube's built-in title & share/watch-later buttons */
+    #theaterTopMask {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      padding: 20px 32px;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), transparent);
+      height: 92px;
+      background: linear-gradient(to bottom, #000000 58%, rgba(0, 0, 0, 0.72) 85%, transparent 100%);
+      z-index: 158;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 16px 32px;
       gap: 16px;
-      z-index: 160;
-      transition: opacity 0.3s ease;
     }
 
     #playingLabel {
       color: #ffffff;
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.45rem;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+      font-size: 1.4rem;
       unicode-bidi: isolate;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .hud-actions {
+    /* Bottom Kid Control Dock + Mask over YouTube logo */
+    #theaterBottomDock {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      min-height: 96px;
+      background: linear-gradient(to top, #000000 62%, rgba(0, 0, 0, 0.78) 88%, transparent 100%);
+      z-index: 158;
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 14px 28px 20px;
+      gap: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 900px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #f97316);
+      border-radius: 999px;
+      transition: width 0.4s linear;
+    }
+
+    .dock-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       gap: 12px;
       flex-wrap: wrap;
     }
 
-    .modal-btn {
+    .ctrl-btn {
       font-family: 'Fredoka', sans-serif;
       font-size: 1.05rem;
       font-weight: 600;
-      padding: 12px 22px;
+      padding: 12px 20px;
       border-radius: 999px;
-      border: 2px solid rgba(255,255,255,0.25);
-      background: #1e293b;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: rgba(30, 41, 59, 0.92);
       color: #ffffff;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .modal-btn.primary {
+    .ctrl-btn.play-main {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+    }
+
+    .ctrl-btn.next-ep {
       background: #f97316;
-      border-color: #f97316;
+      border-color: #fb923c;
+    }
+
+    .ctrl-btn.back-safe {
+      background: #ef4444;
+      border-color: #f87171;
+    }
+
+    /* End-of-Episode Interception Screen (blocks YouTube end-screen recommendations) */
+    #episodeCompleteOverlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+      z-index: 165;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      gap: 18px;
+      color: #ffffff;
+    }
+
+    #episodeCompleteOverlay.open {
+      display: flex;
     }
 
     #streamNotice {
       display: none;
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       color: #fff;
-      z-index: 155;
+      z-index: 165;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -518,6 +705,23 @@
 
     #streamNotice.open {
       display: flex;
+    }
+
+    .modal-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 13px 24px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.25);
+      background: #1e293b;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .modal-btn.primary {
+      background: #f97316;
+      border-color: #f97316;
     }
 
     .confetti-dot {
@@ -539,7 +743,7 @@
 <body>
   <div class="app-shell">
     <div id="localOriginBanner">
-      ⚠️ <strong>Local File Preview Mode Detected:</strong> YouTube blocks embedded playback when an HTML file is opened directly from local storage (<code>content://</code> or <code>file://</code>). Host this file on <strong>GitHub Pages</strong> or <strong>Netlify Drop</strong> (<code>https://</code>) so all episode players load with a valid domain header.
+      ⚠️ <strong>Local File Preview Mode Detected:</strong> Host this file on <strong>GitHub Pages</strong> or <strong>Netlify Drop</strong> (<code>https://</code>) so YouTube episodes play cleanly.
     </div>
 
     <header>
@@ -547,16 +751,17 @@
         <div class="logo-badge">🎬</div>
         <div>
           <h1>WonderToon TV</h1>
-          <p>Cartoons, Anime & Kids Theater</p>
+          <p>Kid-Locked Cartoons, Anime & Theater</p>
         </div>
       </div>
 
       <div class="top-actions">
+        <span class="timer-pill" id="timerBadge">⏳ 30m left</span>
         <button type="button" class="pill-btn nav-item mode-active" id="tabShows" onclick="switchMode('shows')">
-          🍿 Pick a Show (Episodes)
+          🍿 Pick a Show
         </button>
         <button type="button" class="pill-btn nav-item" id="tabLive" onclick="switchMode('live')">
-          📡 Live TV Channels
+          📡 Live TV
         </button>
         <button type="button" class="pill-btn surprise-btn nav-item" onclick="surpriseMe()">
           ✨ Surprise Me!
@@ -564,17 +769,50 @@
         <button type="button" class="pill-btn nav-item" id="themeBtn" onclick="toggleTheme()">
           🌙 Night Mode
         </button>
-        <button type="button" class="pill-btn nav-item" id="parentBtn" onclick="toggleParentLock()">
+        <button type="button" class="pill-btn nav-item" id="parentBtn" onclick="openParentModal()">
           🔒 Parent
         </button>
       </div>
     </header>
+
+    <!-- Parent Guardrails Panel (Only visible after PIN 1234) -->
+    <section id="parentDrawer">
+      <div class="parent-row">
+        <div>
+          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:#ef4444;">🔓 Parent Guardrails Active</strong>
+          <p style="color:var(--muted); font-size:0.9rem; font-weight:700;">Configure age locks, auto-play next episode, screen timer, or hide any show/channel below.</p>
+        </div>
+        <button type="button" class="pill-btn nav-item" onclick="lockParentMode()">✅ Save & Lock</button>
+      </div>
+
+      <div class="parent-controls">
+        <button type="button" class="cat-chip nav-item" id="ageLockBtn" onclick="toggleAgeLock()">
+          👶 Toddler Mode (Ages 2+ Only): OFF
+        </button>
+        <button type="button" class="cat-chip nav-item" id="autoNextBtn" onclick="toggleAutoNext()">
+          🔁 Auto-Play Next Episode: ON
+        </button>
+        <button type="button" class="cat-chip nav-item" onclick="setScreenTimer(30)">
+          ⏳ Set 30-Min Timer
+        </button>
+        <button type="button" class="cat-chip nav-item" onclick="setScreenTimer(60)">
+          ⏳ Set 60-Min Timer
+        </button>
+        <button type="button" class="cat-chip nav-item" onclick="setScreenTimer(0)">
+          🚫 Clear Timer
+        </button>
+        <button type="button" class="cat-chip nav-item" onclick="restoreHiddenItems()">
+          ♻️ Restore All Hidden (<span id="hiddenItemsCount">0</span>)
+        </button>
+      </div>
+    </section>
 
     <div class="category-bar" id="categoryBar"></div>
 
     <main class="grid" id="mainGrid"></main>
   </div>
 
+  <!-- Episode Picker Modal -->
   <div class="overlay-modal" id="episodeModal">
     <div class="episode-sheet">
       <div class="sheet-header">
@@ -593,24 +831,98 @@
     </div>
   </div>
 
-  <div id="theaterOverlay">
-    <div id="theaterHud">
-      <div id="playingLabel">Now Playing</div>
-      <div class="hud-actions">
-        <button type="button" class="modal-btn primary nav-item" id="nextEpBtn" style="display:none;" onclick="playNextEpisode()">
-          ⏭️ Next Episode
-        </button>
-        <button type="button" class="modal-btn nav-item" id="exitTheaterBtn" onclick="closeTheater()">
-          ⬅️ Back
-        </button>
+  <!-- TV-Remote Friendly D-Pad PIN Pad Modal -->
+  <div class="overlay-modal" id="pinModal">
+    <div class="pin-card">
+      <h2 style="font-family:'Fredoka',sans-serif; font-size:1.6rem;">🔒 Parent PIN</h2>
+      <p style="color:var(--muted); font-weight:700; font-size:0.9rem;">Use remote arrows or tap numbers (Default: 1234)</p>
+      <div class="pin-dots" id="pinDots">••••</div>
+      <div class="pin-keypad">
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('1')">1</button>
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('2')">2</button>
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('3')">3</button>
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('4')">4</button>
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('5')">5</button>
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('6')">6</button>
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('7')">7</button>
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('8')">8</button>
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('9')">9</button>
+        <button type="button" class="pin-key nav-item" onclick="clearPinDigits()">Clear</button>
+        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('0')">0</button>
+        <button type="button" class="pin-key nav-item" style="background:#ef4444; color:#fff;" onclick="closePinModal()">Exit</button>
       </div>
     </div>
+  </div>
 
+  <!-- Bedtime / Screen-Time Lock Screen -->
+  <div class="overlay-modal" id="bedtimeModal" style="z-index:250;">
+    <div class="pin-card" style="max-width:460px;">
+      <div style="font-size:4rem; margin-bottom:10px;">😴🌙</div>
+      <h2 style="font-family:'Fredoka',sans-serif; font-size:1.9rem;">Time for a Break!</h2>
+      <p style="color:var(--muted); font-weight:700; margin:10px 0 22px;">WonderToon TV screen time is finished for now. Ask Mom or Dad to unlock more time.</p>
+      <button type="button" class="pill-btn nav-item" onclick="openParentModal()">🔒 Parent Unlock</button>
+    </div>
+  </div>
+
+  <!-- Kid-Locked Fullscreen Theater -->
+  <div id="theaterOverlay">
+    <!-- Top Mask covers YouTube's built-in title & external links -->
+    <div id="theaterTopMask">
+      <div id="playingLabel">Now Playing</div>
+      <button type="button" class="ctrl-btn back-safe nav-item" id="exitTheaterBtn" onclick="closeTheater()">
+        ⬅️ Back to Cartoons
+      </button>
+    </div>
+
+    <!-- Video Layers -->
     <div id="ytPlayerWrap" style="display:none;">
       <div id="ytApiTarget"></div>
     </div>
     <video id="hlsVideo" style="display:none;" playsinline autoplay></video>
 
+    <!-- Invisible Glass Shield: blocks ALL taps/clicks on YouTube logo, title, share, or recommendations -->
+    <div id="kidGlassShield" onclick="togglePlayPause()" title="Kid-Safe Theater Shield Active"></div>
+
+    <!-- Custom Kid Control Dock (covers YouTube bottom bar & logo completely) -->
+    <div id="theaterBottomDock">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="dock-buttons">
+        <button type="button" class="ctrl-btn nav-item" id="rewindBtn" onclick="seekRelative(-10)">
+          ⏪ -10s
+        </button>
+        <button type="button" class="ctrl-btn play-main nav-item" id="playPauseBtn" onclick="togglePlayPause()">
+          ⏸️ Pause
+        </button>
+        <button type="button" class="ctrl-btn nav-item" id="forwardBtn" onclick="seekRelative(10)">
+          ⏩ +10s
+        </button>
+        <button type="button" class="ctrl-btn next-ep nav-item" id="nextEpBtn" style="display:none;" onclick="playNextEpisode()">
+          ⏭️ Next Episode
+        </button>
+      </div>
+    </div>
+
+    <!-- End-of-Video Interception Overlay (blocks YouTube end-screen grid) -->
+    <div id="episodeCompleteOverlay">
+      <div style="font-size:4.2rem;">🎉🌟</div>
+      <h2 style="font-family:'Fredoka',sans-serif; font-size:2rem;">Great Episode!</h2>
+      <p style="color:#cbd5e1; max-width:440px; font-weight:700;">What would you like to watch next?</p>
+      <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" class="modal-btn primary nav-item" id="completeNextBtn" onclick="playNextEpisode()">
+          ⏭️ Play Next Episode
+        </button>
+        <button type="button" class="modal-btn nav-item" onclick="replayCurrentEpisode()">
+          🔄 Watch Again
+        </button>
+        <button type="button" class="modal-btn nav-item" onclick="closeTheater()">
+          🍿 Pick Another Show
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Stream Offline Notice -->
     <div id="streamNotice">
       <div style="font-size:3.5rem;">🛸</div>
       <h2 id="noticeTitle" style="font-family:'Fredoka',sans-serif; font-size:1.8rem;">This channel is taking a nap!</h2>
@@ -630,6 +942,7 @@
         subtitle: "Funny forest adventures (English)",
         emoji: "🐻",
         age: "Ages 2+",
+        toddlerSafe: true,
         lang: "EN",
         category: "toddler",
         gradient: "linear-gradient(135deg, #f43f5e, #fb923c)",
@@ -642,6 +955,7 @@
         subtitle: "مغامرات ماشا والدب بالعربية",
         emoji: "👧🏼",
         age: "Ages 2+",
+        toddlerSafe: true,
         lang: "AR",
         category: "arabic",
         gradient: "linear-gradient(135deg, #ec4899, #f59e0b)",
@@ -654,6 +968,7 @@
         subtitle: "مغامرات منصور وأصدقائه",
         emoji: "🚀",
         age: "Ages 6+",
+        toddlerSafe: false,
         lang: "AR",
         category: "arabic",
         gradient: "linear-gradient(135deg, #0284c7, #38bdf8)",
@@ -666,6 +981,7 @@
         subtitle: "Silly slapstick comedy — no dialogue needed!",
         emoji: "👾",
         age: "Ages 2+",
+        toddlerSafe: true,
         lang: "All Ages",
         category: "toddler",
         gradient: "linear-gradient(135deg, #8b5cf6, #ec4899)",
@@ -678,6 +994,7 @@
         subtitle: "Kindness, values & gentle songs",
         emoji: "🌙",
         age: "Ages 2+",
+        toddlerSafe: true,
         lang: "EN / AR",
         category: "toddler",
         gradient: "linear-gradient(135deg, #10b981, #34d399)",
@@ -690,6 +1007,7 @@
         subtitle: "مغامرات دانية وعزوز الممتعة",
         emoji: "🎀",
         age: "Ages 6+",
+        toddlerSafe: false,
         lang: "AR",
         category: "arabic",
         gradient: "linear-gradient(135deg, #d946ef, #f43f5e)",
@@ -702,6 +1020,7 @@
         subtitle: "Hakuna Matata jungle comedy",
         emoji: "🐗",
         age: "Ages 5+",
+        toddlerSafe: false,
         lang: "EN",
         category: "western",
         gradient: "linear-gradient(135deg, #eab308, #84cc16)",
@@ -714,6 +1033,7 @@
         subtitle: "عهد الأصدقاء وكلاسيكيات سبيستون",
         emoji: "🪐",
         age: "Ages 6+",
+        toddlerSafe: false,
         lang: "AR",
         category: "anime",
         gradient: "linear-gradient(135deg, #2563eb, #7c3aed)",
@@ -726,6 +1046,7 @@
         subtitle: "يوميات ماروكو العائلية المضحكة",
         emoji: "🌸",
         age: "Ages 5+",
+        toddlerSafe: false,
         lang: "AR",
         category: "anime",
         gradient: "linear-gradient(135deg, #fb7185, #fda4af)",
@@ -738,6 +1059,7 @@
         subtitle: "Playful family games with Bluey & Bingo",
         emoji: "🐶",
         age: "Ages 2+",
+        toddlerSafe: true,
         lang: "EN",
         category: "toddler",
         gradient: "linear-gradient(135deg, #38bdf8, #6366f1)",
@@ -751,47 +1073,65 @@
       "https://iptv-org.github.io/iptv/categories/kids.m3u"
     ];
     const PARENT_PIN = "1234";
-    const BLOCKED_KEY = "wondertoon_blocked_live_v1";
+    const STORAGE_KEY = "wondertoon_guardrails_v4";
 
     const VERIFIED_LIVE_CHANNELS = [
-      { name: "Spacetoon Arabic", tag: "Arabic Kids", emoji: "🪐", url: "https://streams.spacetoon.com/live/stchannel/smil:livesmil.smil/playlist.m3u8" },
-      { name: "RetroCrush Anime", tag: "Anime 24/7", emoji: "⛩️", url: "https://amg01201-cinedigm-amg01201c1-rakuten-us-1140.playouts.now.amagi.tv/playlist/amg01201-cinedigm-retrocrush-rakutenus/playlist.m3u8" },
-      { name: "PBS Kids Live", tag: "Kids English", emoji: "🧸", url: "https://2-fss-2.streamhoster.com/pl_140/amlst:200914-1298290/playlist.m3u8" }
+      { id: "live-spacetoon", name: "Spacetoon Arabic", tag: "Arabic Kids", emoji: "🪐", url: "https://streams.spacetoon.com/live/stchannel/smil:livesmil.smil/playlist.m3u8" },
+      { id: "live-retrocrush", name: "RetroCrush Anime", tag: "Anime 24/7", emoji: "⛩️", url: "https://amg01201-cinedigm-amg01201c1-rakuten-us-1140.playouts.now.amagi.tv/playlist/amg01201-cinedigm-retrocrush-rakutenus/playlist.m3u8" },
+      { id: "live-pbs", name: "PBS Kids Live", tag: "Kids English", emoji: "🧸", url: "https://2-fss-2.streamhoster.com/pl_140/amlst:200914-1298290/playlist.m3u8" }
     ];
 
-    // Show local origin warning if opened via content:// or file://
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
     if (!isHttpOrigin) {
       document.getElementById("localOriginBanner").style.display = "block";
     }
 
-    function loadBlockedSet() {
+    function loadGuardrails() {
       try {
-        const raw = window.localStorage ? localStorage.getItem(BLOCKED_KEY) : null;
-        return new Set(raw ? JSON.parse(raw) : []);
-      } catch (_) {
-        return new Set();
-      }
-    }
-
-    function saveBlockedSet(setObj) {
-      try {
-        if (window.localStorage) {
-          localStorage.setItem(BLOCKED_KEY, JSON.stringify([...setObj]));
+        const raw = window.localStorage ? localStorage.getItem(STORAGE_KEY) : null;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            hiddenIds: new Set(parsed.hiddenIds || []),
+            toddlerOnly: Boolean(parsed.toddlerOnly),
+            autoNext: parsed.autoNext !== false
+          };
         }
       } catch (_) {}
+      return { hiddenIds: new Set(), toddlerOnly: false, autoNext: true };
     }
 
+    function saveGuardrails() {
+      try {
+        if (window.localStorage) {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              hiddenIds: [...guardrails.hiddenIds],
+              toddlerOnly: guardrails.toddlerOnly,
+              autoNext: guardrails.autoNext
+            })
+          );
+        }
+      } catch (_) {}
+      updateParentUi();
+    }
+
+    let guardrails = loadGuardrails();
     let currentMode = "shows";
     let currentCategory = "all";
     let liveChannels = [...VERIFIED_LIVE_CHANNELS];
-    let blockedLive = loadBlockedSet();
     let isParentUnlocked = false;
+    let pinEntry = "";
     let activeShow = null;
     let activeEpisodeIndex = 0;
     let hlsInstance = null;
     let ytPlayer = null;
     let ytApiReady = false;
+    let isPlaying = true;
+    let progressInterval = null;
+    let screenTimerEnd = null;
+    let screenTimerInterval = null;
     let audioCtx = null;
 
     window.onYouTubeIframeAPIReady = function () {
@@ -844,6 +1184,7 @@
                 const isAnime = /anime|retrocrush|hidive|naruto|conan|pokemon/i.test(meta.name);
                 const isArabic = /arabic|spacetoon|mbc|majid|baraem|jeem|عرب/i.test(meta.name);
                 parsed.push({
+                  id: line,
                   ...meta,
                   url: line,
                   emoji: isArabic ? "🌙" : isAnime ? "🌸" : "📺",
@@ -861,6 +1202,132 @@
       } catch (_) {}
     }
 
+    // =========================================================================
+    // PARENT PIN PAD & GUARDRAILS
+    // =========================================================================
+    function openParentModal() {
+      if (isParentUnlocked) {
+        lockParentMode();
+        return;
+      }
+      pinEntry = "";
+      renderPinDots();
+      document.getElementById("pinModal").classList.add("open");
+      document.querySelector("#pinModal .pin-key")?.focus();
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function pressPinDigit(digit) {
+      playPopSound(620);
+      if (pinEntry.length >= 4) return;
+      pinEntry += digit;
+      renderPinDots();
+
+      if (pinEntry.length === 4) {
+        if (pinEntry === PARENT_PIN) {
+          closePinModal();
+          document.getElementById("bedtimeModal").classList.remove("open");
+          if (screenTimerEnd && Date.now() >= screenTimerEnd) {
+            setScreenTimer(0);
+          }
+          isParentUnlocked = true;
+          document.body.classList.add("parent-unlocked");
+          document.getElementById("parentDrawer").classList.add("open");
+          document.getElementById("parentBtn").textContent = "🔓 Lock Parent";
+          document.getElementById("parentBtn").classList.add("parent-open");
+          updateParentUi();
+        } else {
+          playPopSound(220, 0.18);
+          pinEntry = "";
+          renderPinDots();
+        }
+      }
+    }
+
+    function clearPinDigits() {
+      pinEntry = "";
+      renderPinDots();
+    }
+
+    function renderPinDots() {
+      const filled = "●".repeat(pinEntry.length);
+      const empty = "○".repeat(4 - pinEntry.length);
+      document.getElementById("pinDots").textContent = filled + empty;
+    }
+
+    function lockParentMode() {
+      isParentUnlocked = false;
+      document.body.classList.remove("parent-unlocked");
+      document.getElementById("parentDrawer").classList.remove("open");
+      document.getElementById("parentBtn").textContent = "🔒 Parent";
+      document.getElementById("parentBtn").classList.remove("parent-open");
+    }
+
+    function updateParentUi() {
+      document.getElementById("ageLockBtn").textContent =
+        `👶 Toddler Mode (Ages 2+ Only): ${guardrails.toddlerOnly ? "ON" : "OFF"}`;
+      document.getElementById("autoNextBtn").textContent =
+        `🔁 Auto-Play Next Episode: ${guardrails.autoNext ? "ON" : "OFF"}`;
+      document.getElementById("hiddenItemsCount").textContent = guardrails.hiddenIds.size;
+    }
+
+    function toggleAgeLock() {
+      guardrails.toddlerOnly = !guardrails.toddlerOnly;
+      saveGuardrails();
+      renderMainGrid();
+    }
+
+    function toggleAutoNext() {
+      guardrails.autoNext = !guardrails.autoNext;
+      saveGuardrails();
+    }
+
+    function hideCatalogItem(id) {
+      guardrails.hiddenIds.add(id);
+      saveGuardrails();
+      renderMainGrid();
+    }
+
+    function restoreHiddenItems() {
+      guardrails.hiddenIds.clear();
+      saveGuardrails();
+      renderMainGrid();
+    }
+
+    function setScreenTimer(minutes) {
+      clearInterval(screenTimerInterval);
+      const badge = document.getElementById("timerBadge");
+      if (!minutes) {
+        screenTimerEnd = null;
+        badge.classList.remove("visible");
+        return;
+      }
+      screenTimerEnd = Date.now() + minutes * 60 * 1000;
+      badge.classList.add("visible");
+      updateTimerBadge();
+      screenTimerInterval = setInterval(updateTimerBadge, 5000);
+    }
+
+    function updateTimerBadge() {
+      if (!screenTimerEnd) return;
+      const remainingMs = screenTimerEnd - Date.now();
+      if (remainingMs <= 0) {
+        clearInterval(screenTimerInterval);
+        closeTheater();
+        closeEpisodeModal();
+        document.getElementById("bedtimeModal").classList.add("open");
+        return;
+      }
+      const mins = Math.ceil(remainingMs / 60000);
+      document.getElementById("timerBadge").textContent = `⏳ ${mins}m left`;
+    }
+
+    // =========================================================================
+    // CATEGORIES & GRID RENDERING
+    // =========================================================================
     function renderCategoryBar() {
       const bar = document.getElementById("categoryBar");
       const cats = currentMode === "shows"
@@ -904,12 +1371,20 @@
       renderMainGrid();
     }
 
+    function getApprovedShows() {
+      return ON_DEMAND_SHOWS.filter((s) => {
+        if (guardrails.hiddenIds.has(s.id)) return false;
+        if (guardrails.toddlerOnly && !s.toddlerSafe) return false;
+        return true;
+      });
+    }
+
     function renderMainGrid() {
       const grid = document.getElementById("mainGrid");
       grid.innerHTML = "";
 
       if (currentMode === "shows") {
-        const list = ON_DEMAND_SHOWS.filter(
+        const list = getApprovedShows().filter(
           (s) => currentCategory === "all" || s.category === currentCategory
         );
 
@@ -930,6 +1405,7 @@
                 <span>Pick Episode (1–${show.episodeCount})</span>
                 <span>▶️</span>
               </div>
+              <button type="button" class="hide-item-btn" onclick="event.stopPropagation(); hideCatalogItem('${show.id}')">🚫 Hide Show</button>
             </div>
           `;
           card.onclick = () => openEpisodePicker(show);
@@ -938,7 +1414,7 @@
         });
       } else {
         const list = liveChannels.filter((ch) => {
-          if (blockedLive.has(ch.url)) return false;
+          if (guardrails.hiddenIds.has(ch.id || ch.url)) return false;
           if (currentCategory !== "all" && ch.tag !== currentCategory) return false;
           return true;
         });
@@ -951,6 +1427,7 @@
         ];
 
         list.forEach((ch, idx) => {
+          const itemId = ch.id || ch.url;
           const card = document.createElement("div");
           card.className = "show-card nav-item";
           card.tabIndex = 0;
@@ -967,7 +1444,7 @@
                 <span>Watch Live Now</span>
                 <span>📡</span>
               </div>
-              <button type="button" class="hide-live-btn" onclick="event.stopPropagation(); hideLiveChannel('${encodeURIComponent(ch.url)}')">Hide Channel</button>
+              <button type="button" class="hide-item-btn" onclick="event.stopPropagation(); hideCatalogItem('${encodeURIComponent(itemId)}')">🚫 Hide Channel</button>
             </div>
           `;
           card.onclick = () => playLiveStream(ch);
@@ -977,6 +1454,9 @@
       }
     }
 
+    // =========================================================================
+    // EPISODE PICKER & KID-SHIELDED PLAYER CONTROLS
+    // =========================================================================
     function openEpisodePicker(show) {
       playPopSound(700);
       activeShow = show;
@@ -1012,18 +1492,25 @@
       playPopSound(780, 0.1);
       activeShow = show;
       activeEpisodeIndex = index;
+      isPlaying = true;
 
       const theater = document.getElementById("theaterOverlay");
       const ytWrap = document.getElementById("ytPlayerWrap");
       const video = document.getElementById("hlsVideo");
       const notice = document.getElementById("streamNotice");
+      const completeOverlay = document.getElementById("episodeCompleteOverlay");
 
       notice.classList.remove("open");
+      completeOverlay.classList.remove("open");
       video.style.display = "none";
       video.pause();
 
       document.getElementById("playingLabel").textContent = `${show.emoji} ${show.title} — Episode ${index + 1}`;
-      document.getElementById("nextEpBtn").style.display = "inline-block";
+      document.getElementById("nextEpBtn").style.display = "inline-flex";
+      document.getElementById("rewindBtn").style.display = "inline-flex";
+      document.getElementById("forwardBtn").style.display = "inline-flex";
+      document.getElementById("playPauseBtn").textContent = "⏸️ Pause";
+      document.getElementById("progressFill").style.width = "0%";
 
       ytWrap.style.display = "block";
       theater.classList.add("open");
@@ -1039,6 +1526,9 @@
             list: show.playlistId,
             index: index,
             autoplay: 1,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
             rel: 0,
             modestbranding: 1,
             iv_load_policy: 3,
@@ -1046,20 +1536,109 @@
             origin: isHttpOrigin ? window.location.origin : undefined
           },
           events: {
+            onStateChange: onYtStateChange,
             onError: () => {
               document.getElementById("noticeTitle").textContent = "Host via HTTPS to Unlock Player";
               document.getElementById("noticeDesc").textContent =
-                "YouTube Error 153 occurs when opened from local storage (content://). Upload this HTML file to GitHub Pages or Netlify Drop (https://) to play episodes.";
+                "YouTube Error 153 occurs when opened from local storage. Open via your GitHub Pages link (https://) to play episodes.";
               notice.classList.add("open");
             }
           }
         });
       } else {
-        // Fallback direct iframe with strict-origin-when-cross-origin
-        ytWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(show.playlistId)}&index=${index}&autoplay=1&rel=0&modestbranding=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+        ytWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(show.playlistId)}&index=${index}&autoplay=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media"></iframe>`;
       }
 
-      document.getElementById("exitTheaterBtn").focus();
+      startProgressTracker();
+      document.getElementById("playPauseBtn").focus();
+    }
+
+    function onYtStateChange(event) {
+      // 1 = PLAYING, 2 = PAUSED, 0 = ENDED
+      if (event.data === 1) {
+        isPlaying = true;
+        document.getElementById("playPauseBtn").textContent = "⏸️ Pause";
+        document.getElementById("episodeCompleteOverlay").classList.remove("open");
+      } else if (event.data === 2) {
+        isPlaying = false;
+        document.getElementById("playPauseBtn").textContent = "▶️ Play";
+      } else if (event.data === 0) {
+        // Intercept end-of-video BEFORE YouTube's recommendation grid can be clicked
+        if (guardrails.autoNext && activeShow) {
+          playNextEpisode();
+        } else {
+          document.getElementById("episodeCompleteOverlay").classList.add("open");
+          document.getElementById("completeNextBtn").focus();
+        }
+      }
+    }
+
+    function togglePlayPause() {
+      playPopSound(560);
+      const video = document.getElementById("hlsVideo");
+      if (video.style.display === "block") {
+        if (video.paused) {
+          video.play();
+          document.getElementById("playPauseBtn").textContent = "⏸️ Pause";
+        } else {
+          video.pause();
+          document.getElementById("playPauseBtn").textContent = "▶️ Play";
+        }
+        return;
+      }
+
+      if (ytPlayer && typeof ytPlayer.getPlayerState === "function") {
+        const state = ytPlayer.getPlayerState();
+        if (state === 1) {
+          ytPlayer.pauseVideo();
+          document.getElementById("playPauseBtn").textContent = "▶️ Play";
+        } else {
+          ytPlayer.playVideo();
+          document.getElementById("playPauseBtn").textContent = "⏸️ Pause";
+        }
+      }
+    }
+
+    function seekRelative(deltaSec) {
+      playPopSound(620);
+      if (ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+        const cur = ytPlayer.getCurrentTime() || 0;
+        ytPlayer.seekTo(Math.max(0, cur + deltaSec), true);
+      }
+    }
+
+    function startProgressTracker() {
+      clearInterval(progressInterval);
+      progressInterval = setInterval(() => {
+        if (ytPlayer && typeof ytPlayer.getCurrentTime === "function" && typeof ytPlayer.getDuration === "function") {
+          const dur = ytPlayer.getDuration();
+          const cur = ytPlayer.getCurrentTime();
+          if (dur > 0) {
+            const pct = Math.min(100, (cur / dur) * 100);
+            document.getElementById("progressFill").style.width = `${pct}%`;
+            // Intercept 1.5 seconds before video end so YouTube end-screen cards never flash
+            if (dur - cur <= 1.5 && activeShow) {
+              if (guardrails.autoNext) {
+                playNextEpisode();
+              } else {
+                ytPlayer.pauseVideo();
+                document.getElementById("episodeCompleteOverlay").classList.add("open");
+              }
+            }
+          }
+        }
+      }, 500);
+    }
+
+    function replayCurrentEpisode() {
+      if (!activeShow) return;
+      document.getElementById("episodeCompleteOverlay").classList.remove("open");
+      if (ytPlayer && typeof ytPlayer.seekTo === "function") {
+        ytPlayer.seekTo(0, true);
+        ytPlayer.playVideo();
+      } else {
+        playShowEpisode(activeShow, activeEpisodeIndex);
+      }
     }
 
     function playNextEpisode() {
@@ -1071,6 +1650,7 @@
     function playLiveStream(ch) {
       playPopSound(760, 0.1);
       activeShow = null;
+      clearInterval(progressInterval);
 
       const theater = document.getElementById("theaterOverlay");
       const ytWrap = document.getElementById("ytPlayerWrap");
@@ -1078,6 +1658,7 @@
       const notice = document.getElementById("streamNotice");
 
       notice.classList.remove("open");
+      document.getElementById("episodeCompleteOverlay").classList.remove("open");
       document.getElementById("noticeTitle").textContent = "This channel is taking a nap!";
       document.getElementById("noticeDesc").textContent = "Live broadcasts sometimes go offline for a bit. Let's pick another fun cartoon!";
 
@@ -1086,6 +1667,10 @@
       }
       ytWrap.style.display = "none";
       document.getElementById("nextEpBtn").style.display = "none";
+      document.getElementById("rewindBtn").style.display = "none";
+      document.getElementById("forwardBtn").style.display = "none";
+      document.getElementById("playPauseBtn").textContent = "⏸️ Pause";
+      document.getElementById("progressFill").style.width = "100%";
       document.getElementById("playingLabel").textContent = `📡 ${ch.name}`;
 
       video.style.display = "block";
@@ -1116,6 +1701,7 @@
 
     function closeTheater() {
       playPopSound(420);
+      clearInterval(progressInterval);
       const theater = document.getElementById("theaterOverlay");
       const ytWrap = document.getElementById("ytPlayerWrap");
       const video = document.getElementById("hlsVideo");
@@ -1136,9 +1722,11 @@
     }
 
     function surpriseMe() {
+      const pool = getApprovedShows();
+      if (!pool.length) return;
       spawnConfetti();
       playPopSound(880, 0.14);
-      const randomShow = ON_DEMAND_SHOWS[Math.floor(Math.random() * ON_DEMAND_SHOWS.length)];
+      const randomShow = pool[Math.floor(Math.random() * pool.length)];
       const randomEp = Math.floor(Math.random() * Math.min(15, randomShow.episodeCount));
       playShowEpisode(randomShow, randomEp);
     }
@@ -1164,29 +1752,16 @@
       document.getElementById("themeBtn").textContent = isNight ? "☀️ Day Mode" : "🌙 Night Mode";
     }
 
-    function toggleParentLock() {
-      if (isParentUnlocked) {
-        isParentUnlocked = false;
-        document.body.classList.remove("parent-unlocked");
-        document.getElementById("parentBtn").textContent = "🔒 Parent";
-        return;
-      }
-      const pin = prompt("Enter Parent PIN (Default: 1234):");
-      if (pin === PARENT_PIN) {
-        isParentUnlocked = true;
-        document.body.classList.add("parent-unlocked");
-        document.getElementById("parentBtn").textContent = "🔓 Parent ON";
-      }
-    }
-
-    function hideLiveChannel(encodedUrl) {
-      blockedLive.add(decodeURIComponent(encodedUrl));
-      saveBlockedSet(blockedLive);
-      renderMainGrid();
-    }
-
+    // =========================================================================
+    // TV REMOTE D-PAD SPATIAL NAVIGATION
+    // =========================================================================
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" || e.key === "Backspace") {
+        if (document.getElementById("pinModal").classList.contains("open")) {
+          e.preventDefault();
+          closePinModal();
+          return;
+        }
         if (document.getElementById("theaterOverlay").classList.contains("open")) {
           e.preventDefault();
           closeTheater();
@@ -1202,7 +1777,9 @@
       if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
       e.preventDefault();
 
-      const scope = document.getElementById("theaterOverlay").classList.contains("open")
+      const scope = document.getElementById("pinModal").classList.contains("open")
+        ? document.getElementById("pinModal")
+        : document.getElementById("theaterOverlay").classList.contains("open")
         ? document.getElementById("theaterOverlay")
         : document.getElementById("episodeModal").classList.contains("open")
         ? document.getElementById("episodeModal")
@@ -1253,6 +1830,7 @@
       }
     });
 
+    updateParentUi();
     renderCategoryBar();
     renderMainGrid();
     loadLivePlaylists();
