@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v18 — Verified Episodes, Clean Navigation & Live TV</title>
+  <title>WonderToon TV v20 — Verified Episodes, Clean Navigation & Live TV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1281,6 +1281,30 @@
     const MASHA_TALES_AR_PLAYLIST = "PLIjG_rA4zcnmkiIqmX217fiOFsLYVsYUF";
     const MASHA_JP_PLAYLIST = "PLtLRgsiPYdUNJRzIW0agmJuy20wzxguo4";
     const SHAUN_S2_PLAYLIST = "PL75WpgEj_KA0emeCJPhXLLX6KZemHxGgR";
+    const AHD_ALASDIQA_PLAYLIST = "PLW-MSW6Q2s9MY1ed7qQv2Z55DES9hKOLr";
+    const ADNAN_LINA_1_PLAYLIST = "PLF35693114A3B88D3";
+    const ADNAN_LINA_2_PLAYLIST = "PLSi_jJpJHUcLj-n9X75f1cdC5lV5eO3DR";
+    const ADNAN_LINA_3_PLAYLIST = "PL9T7zmnJI0l52g6O-E72yhoG_Ul_inyCQ";
+    const MAJID_69_71_PLAYLIST = "PLGf3dZ4dWIwQ";
+    const MASHA_SPACETOON_10_PLAYLIST = "PLbwI0LE0f2MFi-74MXmYYyDVGfxfxMMk7";
+    const MASHA_COMP_PLAYLIST = "PLuOzgFw6w0dJSsBr9MX-XyjpLcjo7WOum";
+    const ARABIC_MOVIES_COMP_PLAYLIST = "PLiD8lF_fbH3oxWYUudNsMeL0yQ23fjTgk";
+    const SPACETOON_35_PLAYLIST = "PLCco0aLUrxLc";
+    const MORPHLE_AR_PLAYLIST = "PLjHz40fQU3nFuVpol9v7j5MAYRZkx7Nd1";
+    const ARABIC_EDUCATIONAL_PLAYLIST = "PL9ojgcr3nIPsElvFmHFH_TR5t0Ll0hcM1";
+    const CARTOON_2026_PLAYLIST = "PL7UmGoeiL1Hn3uNTOXlR7KdjBQ0ndPDLp";
+    const ARABIC_CARTOONS_MIX_PLAYLIST = "PLix8BTWUobeJARgN6riu60AbuNb1LsZQH";
+    const TOM_JERRY_AR_1_PLAYLIST = "PL2YRPl6sbZcKxGtwsDX6GfLnjkdxz_4M7";
+    const TOM_JERRY_AR_2_PLAYLIST = "PLVb6ko7mMnrdD4zvhMu21DwZPkreVvBE3";
+    const TOM_JERRY_AR_3_PLAYLIST = "PLYX9e9usJFsHIuLh43GOGhvifUVYTHw1R";
+    const SPONGEBOB_AR_1_PLAYLIST = "PL7f06opQMwsQ0J0wJGHvwh7T964kIvWB3";
+    const SPONGEBOB_AR_2_PLAYLIST = "PLSOcmsQte5NITLcDpPqPZ-YJxxHenmyc8";
+    const ANIME_ADVENTURE_AR_1_PLAYLIST = "PLwKA-5W4OWi9n71SKj6UaiDw8O_KqHXAN";
+    const ANIME_ADVENTURE_AR_2_PLAYLIST = "PL1DCSaPrJXUP6qYdZLNAAwuc5YV94Ne8r";
+    const ANIME_ADVENTURE_AR_3_PLAYLIST = "PLBNPWqdpI84AcnhplmInopE_qXJNF643e";
+    const KIDS_MARATHON_EN_PLAYLIST = "PLMsusegZxPSE";
+    const LILY_MAX_EN_PLAYLIST = "PLAPBoNpz7J4g";
+    const ELEPANT_EN_PLAYLIST = "PLn0_688vuoDAnFw0pNfYqxF3eNzM809Ih";
 
     const BASE_SHOWS = [
       // ==================== OCTONAUTS (CONFIRMED WORKING) ====================
@@ -1484,6 +1508,184 @@
           { name: "Episodes 1–25", playlistId: MASHA_JP_PLAYLIST, startIndex: 0, count: 25 }
         ]
       },
+      {
+        id: "ahd-alasdiqa",
+        title: "\u2067عهد الأصدقاء\u2069 • Romeo's Blue Skies",
+        subtitle: "مجموعة حلقات عهد الأصدقاء (33 فيديو)",
+        emoji: "🧣",
+        age: "Ages 6+",
+        toddlerSafe: false,
+        lang: "AR",
+        category: "anime",
+        planet: "action",
+        gradient: "linear-gradient(135deg, #1d4ed8, #38bdf8)",
+        seasons: [
+          { name: "Episodes & Clips (1–33)", playlistId: AHD_ALASDIQA_PLAYLIST, startIndex: 0, count: 33 }
+        ]
+      },
+      {
+        id: "adnan-lina-alt",
+        title: "\u2067عدنان ولينا (مجموعة إضافية)\u2069 • Adnan & Lina",
+        subtitle: "حلقات ومقاطع إضافية من عدنان ولينا",
+        emoji: "⛵",
+        age: "Ages 6+",
+        toddlerSafe: false,
+        lang: "AR",
+        category: "arabic",
+        planet: "action",
+        gradient: "linear-gradient(135deg, #0284c7, #14b8a6)",
+        seasons: [
+          { name: "Playlist Pack A (1–25)", playlistId: ADNAN_LINA_1_PLAYLIST, startIndex: 0, count: 25 },
+          { name: "Playlist Pack B (1–25)", playlistId: ADNAN_LINA_2_PLAYLIST, startIndex: 0, count: 25 },
+          { name: "Playlist Pack C (1–20)", playlistId: ADNAN_LINA_3_PLAYLIST, startIndex: 0, count: 20 }
+        ]
+      },
+      {
+        id: "masha-compilations",
+        title: "\u2067ماشا والدب (تجميعات وحلقات)\u2069 • Masha Mix",
+        subtitle: "تجميعات ماشا والدب بالعربية من سبيستون وغيرها",
+        emoji: "🐻",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "zomoroda",
+        gradient: "linear-gradient(135deg, #ec4899, #a855f7)",
+        seasons: [
+          { name: "Spacetoon Pack (1–10)", playlistId: MASHA_SPACETOON_10_PLAYLIST, startIndex: 0, count: 10 },
+          { name: "Arabic Compilations (1–20)", playlistId: MASHA_COMP_PLAYLIST, startIndex: 0, count: 20 }
+        ]
+      },
+      {
+        id: "captain-majid-late",
+        title: "\u2067كابتن ماجد (حلقات متقدمة)\u2069 • Majid 69–71",
+        subtitle: "مقاطع وحلقات الكابتن ماجد بالعربية",
+        emoji: "🥅",
+        age: "Ages 6+",
+        toddlerSafe: false,
+        lang: "AR",
+        category: "anime",
+        planet: "sports",
+        gradient: "linear-gradient(135deg, #059669, #2563eb)",
+        seasons: [
+          { name: "Episodes & Clips (1–15)", playlistId: MAJID_69_71_PLAYLIST, startIndex: 0, count: 15 }
+        ]
+      },
+      {
+        id: "spacetoon-compilations",
+        title: "\u2067منوعات سبيستون وكرتون عربي\u2069 • Spacetoon Mix",
+        subtitle: "مقاطع وحلقات منوعة من الكرتون والأنمي العربي",
+        emoji: "🪐",
+        age: "Ages 4+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #7c3aed, #ec4899)",
+        seasons: [
+          { name: "Spacetoon Pack (1–35)", playlistId: SPACETOON_35_PLAYLIST, startIndex: 0, count: 35 },
+          { name: "Arabic Cartoons & Movies (1–25)", playlistId: ARABIC_MOVIES_COMP_PLAYLIST, startIndex: 0, count: 25 }
+        ]
+      },
+      {
+        id: "morphle-ar",
+        title: "\u2067مورفل وميلا بالعربي\u2069 • Morphle Arabic",
+        subtitle: "حلقات وقصص كرتون مورفل السحري بالعربية",
+        emoji: "🪄",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #ec4899, #38bdf8)",
+        seasons: [
+          { name: "Arabic Episodes (1–25)", playlistId: MORPHLE_AR_PLAYLIST, startIndex: 0, count: 25 }
+        ]
+      },
+      {
+        id: "tom-jerry-ar",
+        title: "\u2067توم وجيري بالعربي\u2069 • Tom & Jerry (AR)",
+        subtitle: "حلقات ومقاطع توم وجيري وكرتون منوع",
+        emoji: "🐱",
+        age: "Ages 3+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "action",
+        gradient: "linear-gradient(135deg, #f97316, #ef4444)",
+        seasons: [
+          { name: "Collection A (1–15)", playlistId: TOM_JERRY_AR_1_PLAYLIST, startIndex: 0, count: 15 },
+          { name: "Collection B (1–20)", playlistId: TOM_JERRY_AR_2_PLAYLIST, startIndex: 0, count: 20 },
+          { name: "Collection C (1–20)", playlistId: TOM_JERRY_AR_3_PLAYLIST, startIndex: 0, count: 20 }
+        ]
+      },
+      {
+        id: "spongebob-ar",
+        title: "\u2067سبونج بوب بالعربي\u2069 • SpongeBob (AR)",
+        subtitle: "حلقات ومقاطع سبونج بوب وكرتون عربي",
+        emoji: "🧽",
+        age: "Ages 4+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #facc15, #0ea5e9)",
+        seasons: [
+          { name: "Pack 1 (1–20)", playlistId: SPONGEBOB_AR_1_PLAYLIST, startIndex: 0, count: 20 },
+          { name: "Pack 2 (1–20)", playlistId: SPONGEBOB_AR_2_PLAYLIST, startIndex: 0, count: 20 }
+        ]
+      },
+      {
+        id: "arabic-kids-series",
+        title: "\u2067مسلسلات أطفال وكرتون عربي\u2069 • Arabic Kids",
+        subtitle: "مسلسلات وحلقات كرتون للأطفال بالعربية",
+        emoji: "🌟",
+        age: "Ages 3+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "zomoroda",
+        gradient: "linear-gradient(135deg, #10b981, #8b5cf6)",
+        seasons: [
+          { name: "Educational & Kids (1–20)", playlistId: ARABIC_EDUCATIONAL_PLAYLIST, startIndex: 0, count: 20 },
+          { name: "Cartoons & Stories (1–20)", playlistId: ARABIC_CARTOONS_MIX_PLAYLIST, startIndex: 0, count: 20 },
+          { name: "New Kids Cartoons (1–20)", playlistId: CARTOON_2026_PLAYLIST, startIndex: 0, count: 20 }
+        ]
+      },
+      {
+        id: "anime-adventure-ar",
+        title: "\u2067أنمي ومغامرات بالعربي\u2069 • Anime Adventure",
+        subtitle: "حلقات ومقاطع أنمي ومغامرات متنوعة",
+        emoji: "⚔️",
+        age: "Ages 6+",
+        toddlerSafe: false,
+        lang: "AR",
+        category: "anime",
+        planet: "action",
+        gradient: "linear-gradient(135deg, #6366f1, #ec4899)",
+        seasons: [
+          { name: "Adventure Pack 1 (1–20)", playlistId: ANIME_ADVENTURE_AR_1_PLAYLIST, startIndex: 0, count: 20 },
+          { name: "Adventure Pack 2 (1–20)", playlistId: ANIME_ADVENTURE_AR_2_PLAYLIST, startIndex: 0, count: 20 },
+          { name: "Adventure Pack 3 (1–20)", playlistId: ANIME_ADVENTURE_AR_3_PLAYLIST, startIndex: 0, count: 20 }
+        ]
+      },
+      {
+        id: "kids-marathons-en",
+        title: "Kids Cartoon Marathons & Stories (EN)",
+        subtitle: "Full cartoon marathons & animated stories for kids",
+        emoji: "🐘",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "EN",
+        category: "western",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #14b8a6, #3b82f6)",
+        seasons: [
+          { name: "Cartoon Marathons (1–14)", playlistId: KIDS_MARATHON_EN_PLAYLIST, startIndex: 0, count: 14 },
+          { name: "Lily & Max Series (1–2)", playlistId: LILY_MAX_EN_PLAYLIST, startIndex: 0, count: 2 },
+          { name: "ElePant Tales (1–2)", playlistId: ELEPANT_EN_PLAYLIST, startIndex: 0, count: 2 }
+        ]
+      },
       // ==================== WESTERN & EDUCATIONAL ====================
     ];
 
@@ -1570,7 +1772,7 @@
     ];
 
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v18";
+    const STORAGE_KEY = "wondertoon_state_v20";
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
     function loadState() {
