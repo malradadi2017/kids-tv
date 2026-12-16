@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v22 — Verified Episodes, Clean Navigation & Live TV</title>
+  <title>WonderToon TV v23 — Verified Episodes, Clean Navigation & Live TV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -178,7 +178,7 @@
       color: #ffffff;
     }
 
-    .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus, .ctrl-btn:focus, .pin-key:focus, .season-pill:focus, .profile-pill:focus, .cw-card:focus, .fav-star-btn:focus, .planet-chip:focus {
+    .nav-item:focus-visible, .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus, .ctrl-btn:focus, .pin-key:focus, .season-pill:focus, .profile-pill:focus, .cw-card:focus, .fav-star-btn:focus, .planet-chip:focus {
       outline: none;
       border-color: var(--focus-ring) !important;
       box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.25) !important;
@@ -1267,7 +1267,7 @@
     // VERIFIED YOUTUBE PLAYLISTS (v12)
     // =========================================================================
     // =========================================================================
-    // MASTER VERIFIED PLAYLISTS & MARATHON VIDEO IDs (WonderToon TV v22)
+    // MASTER VERIFIED PLAYLISTS & MARATHON VIDEO IDs (WonderToon TV v23)
     // =========================================================================
 
     // --- Proven Working Anchors (from v20 & indexold6.html) ---
@@ -2145,7 +2145,7 @@
     ];
 
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v22";
+    const STORAGE_KEY = "wondertoon_state_v23";
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
     function loadState() {
@@ -3202,11 +3202,33 @@
       document.getElementById("themeBtn").textContent = isNight ? "☀️ Day" : "🌙 Night";
     }
 
+    function getActiveNavScope() {
+      if (document.getElementById("bedtimeModal")?.classList.contains("open")) return document.getElementById("bedtimeModal");
+      if (document.getElementById("pinModal")?.classList.contains("open")) return document.getElementById("pinModal");
+      if (document.getElementById("streamNotice")?.classList.contains("open")) return document.getElementById("streamNotice");
+      if (document.getElementById("episodeCompleteOverlay")?.classList.contains("open")) return document.getElementById("episodeCompleteOverlay");
+      if (document.getElementById("theaterOverlay")?.classList.contains("open")) return document.getElementById("theaterOverlay");
+      if (document.getElementById("episodeModal")?.classList.contains("open")) return document.getElementById("episodeModal");
+      return document;
+    }
+
+    function focusComponent(el) {
+      if (!el) return;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" });
+      playPopSound(480, 0.04);
+    }
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" || e.key === "Backspace") {
         if (document.getElementById("pinModal").classList.contains("open")) {
           e.preventDefault();
           closePinModal();
+          return;
+        }
+        if (document.getElementById("streamNotice").classList.contains("open")) {
+          e.preventDefault();
+          dismissStreamNotice();
           return;
         }
         if (document.getElementById("theaterOverlay").classList.contains("open")) {
@@ -3221,27 +3243,35 @@
         }
       }
 
-      if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
-      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
-      e.preventDefault();
+      const key = e.key;
+      const isArrow = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key);
+      const isSelect = key === "Enter" || key === " " || key === "Select";
 
-      const scope = document.getElementById("pinModal").classList.contains("open")
-        ? document.getElementById("pinModal")
-        : document.getElementById("streamNotice").classList.contains("open")
-        ? document.getElementById("streamNotice")
-        : document.getElementById("theaterOverlay").classList.contains("open")
-        ? document.getElementById("theaterOverlay")
-        : document.getElementById("episodeModal").classList.contains("open")
-        ? document.getElementById("episodeModal")
-        : document;
+      if (document.activeElement && document.activeElement.tagName === "INPUT" && !isArrow) return;
 
-      const items = [...scope.querySelectorAll(".nav-item")].filter((el) => el.offsetParent !== null);
+      const scope = getActiveNavScope();
+      const items = [...scope.querySelectorAll(".nav-item")].filter((el) => {
+        if (!el.offsetParent) return false;
+        const style = window.getComputedStyle(el);
+        return style.display !== "none" && style.visibility !== "hidden";
+      });
       if (!items.length) return;
 
       const current = document.activeElement;
+
+      if (isSelect && items.includes(current)) {
+        if (current.tagName !== "BUTTON") {
+          e.preventDefault();
+          current.click();
+        }
+        return;
+      }
+
+      if (!isArrow) return;
+      e.preventDefault();
+
       if (!items.includes(current)) {
-        items[0].focus();
-        playPopSound(480, 0.04);
+        focusComponent(items[0]);
         return;
       }
 
@@ -3255,28 +3285,33 @@
       for (const el of items) {
         if (el === current) continue;
         const r = el.getBoundingClientRect();
-        const dx = r.left + r.width / 2 - cx;
-        const dy = r.top + r.height / 2 - cy;
+        const tx = r.left + r.width / 2;
+        const ty = r.top + r.height / 2;
+        const dx = tx - cx;
+        const dy = ty - cy;
 
-        if (e.key === "ArrowRight" && dx <= 10) continue;
-        if (e.key === "ArrowLeft" && dx >= -10) continue;
-        if (e.key === "ArrowDown" && dy <= 10) continue;
-        if (e.key === "ArrowUp" && dy >= -10) continue;
+        if (key === "ArrowRight" && dx <= 6) continue;
+        if (key === "ArrowLeft" && dx >= -6) continue;
+        if (key === "ArrowDown" && dy <= 6) continue;
+        if (key === "ArrowUp" && dy >= -6) continue;
 
-        const dist = (e.key === "ArrowLeft" || e.key === "ArrowRight")
-          ? Math.abs(dx) + Math.abs(dy) * 2.4
-          : Math.abs(dy) + Math.abs(dx) * 2.4;
+        let score;
+        if (key === "ArrowLeft" || key === "ArrowRight") {
+          const sameRowPenalty = Math.abs(dy) > Math.max(rect.height, r.height) * 0.65 ? Math.abs(dy) * 5.0 : Math.abs(dy) * 1.4;
+          score = Math.abs(dx) + sameRowPenalty;
+        } else {
+          const sameColPenalty = Math.abs(dx) > Math.max(rect.width, r.width) * 0.75 ? Math.abs(dx) * 4.5 : Math.abs(dx) * 1.3;
+          score = Math.abs(dy) + sameColPenalty;
+        }
 
-        if (dist < bestScore) {
-          bestScore = dist;
+        if (score < bestScore) {
+          bestScore = score;
           best = el;
         }
       }
 
       if (best) {
-        best.focus();
-        best.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        playPopSound(480, 0.04);
+        focusComponent(best);
       }
     });
 
