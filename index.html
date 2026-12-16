@@ -9,11 +9,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v11 — Verified Octonauts, Episodes & Live TV</title>
+  <title>WonderToon TV v14 — Verified Episodes, Clean Navigation & Live TV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
     :root {
@@ -835,13 +834,6 @@
       pointer-events: none !important;
     }
 
-    #hlsVideo {
-      width: 100%;
-      height: 100%;
-      background: #000;
-      object-fit: contain;
-    }
-
     #kidGlassShield {
       position: absolute;
       inset: 0;
@@ -1047,7 +1039,7 @@
         <div class="logo-badge">🎬</div>
         <div>
           <h1>WonderToon TV</h1>
-          <p>Verified Octonauts, Arabic Cartoons, Japanese Anime & Live TV</p>
+          <p>Verified Episodes • Clean Episode Flow • Live TV</p>
         </div>
       </div>
 
@@ -1216,7 +1208,6 @@
     <div id="ytPlayerWrap" style="display:none;">
       <div id="ytApiTarget"></div>
     </div>
-    <video id="hlsVideo" style="display:none;" playsinline autoplay></video>
 
     <div id="kidGlassShield" onclick="togglePlayPause()" title="Kid-Safe Theater Shield Active"></div>
 
@@ -1234,7 +1225,9 @@
         <button type="button" class="ctrl-btn nav-item" id="forwardBtn" onclick="seekRelative(10)">
           ⏩ +10s
         </button>
-        <!-- Only shown during Live TV mode; never shown during a regular cartoon episode -->
+        <button type="button" class="ctrl-btn next-ep nav-item" id="nextEpisodeBtn" onclick="playNextEpisode()">
+          ⏭️ Next Episode
+        </button>
         <button type="button" class="ctrl-btn next-ep nav-item" id="nextChannelBtn" style="display:none;" onclick="playNextLiveChannel()">
           ⏭️ Next Channel
         </button>
@@ -1260,7 +1253,7 @@
 
     <div id="streamNotice">
       <div style="font-size:3.5rem;">🛸</div>
-      <h2 id="noticeTitle" style="font-family:'Fredoka',sans-serif; font-size:1.8rem;">Stream Unavailable</h2>
+      <h2 id="noticeTitle" style="font-family:'Fredoka',sans-serif; font-size:1.8rem;">Episode Unavailable</h2>
       <p id="noticeDesc" style="color:#cbd5e1; max-width:480px;">This item didn't start within 7 seconds. Tap below to try another episode or cartoon.</p>
       <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
         <button type="button" class="modal-btn primary" onclick="playNextEpisode()">⏭️ Try Next</button>
@@ -1272,14 +1265,18 @@
 
   <script>
     // =========================================================================
-    // VERIFIED PLAYLISTS & SHOWS (v11)
+    // VERIFIED YOUTUBE PLAYLISTS (v12)
     // =========================================================================
     const OCTONAUTS_PLAYLIST = "PL0x0AiXfSE89lCDJ44XqCpAfYjU5FFA7I";
     const MASHA_AR_PLAYLIST = "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq";
-    const SHAUN_S1_PLAYLIST = "PL75WpgEj_KA3z_a5OcC9AkEB54rpHdofV";
+    const SHAUN_S1_PLAYLIST = "PL75WpgEj_KA0emeCJPhXLLX6KZemHxGgR";
+    const MARUKO_AR_PLAYLIST = "PLf91noTD_kBixSGtlPQPXFUlBUNVdzSzN";
+    const ADNAN_LINA_PLAYLIST = "PLOGBomZN5t3mJKA00rQhX5NUXQ90t8UI4";
+    const CAPTAIN_MAJID_PLAYLIST = "PLZ-CdRG36aUQ4iZuv-Ki8-GmD0-uBhV98";
+    const MANSOUR_PLAYLIST = "PL5Ta9QG_u_Uee-qpOVzbt5CXQESJfmt2o";
 
     const BASE_SHOWS = [
-      // ==================== OCTONAUTS (OFFICIAL FULL EPISODES) ====================
+      // ==================== OCTONAUTS (CONFIRMED WORKING) ====================
       {
         id: "octonauts-en",
         title: "Octonauts • Full Episodes",
@@ -1316,6 +1313,21 @@
 
       // ==================== ARABIC CARTOONS ====================
       {
+        id: "mansour",
+        title: "\u2067مغامرات منصور\u2069 • Mansour",
+        subtitle: "مسلسل منصور الكرتوني",
+        emoji: "🚀",
+        age: "Ages 5+",
+        toddlerSafe: false,
+        lang: "AR",
+        category: "arabic",
+        planet: "action",
+        gradient: "linear-gradient(135deg, #0284c7, #38bdf8)",
+        seasons: [
+          { name: "Episodes 1–25", playlistId: MANSOUR_PLAYLIST, startIndex: 0, count: 25 }
+        ]
+      },
+      {
         id: "masha-ar",
         title: "\u2067ماشا والدب\u2069 • Masha & The Bear (AR)",
         subtitle: "حلقات ماشا والدب بالعربية",
@@ -1331,21 +1343,6 @@
         ]
       },
       {
-        id: "mansour",
-        title: "\u2067مغامرات منصور\u2069 • Mansour",
-        subtitle: "مغامرات منصور وأصدقائه",
-        emoji: "🚀",
-        age: "Ages 5+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "arabic",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #0284c7, #38bdf8)",
-        seasons: [
-          { name: "Episodes 1–40", playlistId: MASHA_AR_PLAYLIST, startIndex: 0, count: 40 }
-        ]
-      },
-      {
         id: "shaun-ar",
         title: "\u2067شون ذا شيب\u2069 • Shaun the Sheep",
         subtitle: "مغامرات الخروف شون المضحكة",
@@ -1357,101 +1354,26 @@
         planet: "bonbon",
         gradient: "linear-gradient(135deg, #16a34a, #84cc16)",
         seasons: [
-          { name: "Season 1 Full Episodes (Ep 1–40)", playlistId: SHAUN_S1_PLAYLIST, startIndex: 0, count: 40 }
+          { name: "Season 1 Episodes (Ep 1–30)", playlistId: SHAUN_S1_PLAYLIST, startIndex: 0, count: 30 }
         ]
       },
       {
-        id: "honey-hills",
-        title: "\u2067أسرار تلال العسل\u2069 • Honey Hills",
-        subtitle: "مغامرات سبيستون في تلال العسل",
-        emoji: "🐿️",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "arabic",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #d97706, #fbbf24)",
-        seasons: [
-          { name: "Episodes 1–48", playlistId: MASHA_AR_PLAYLIST, startIndex: 0, count: 48 }
-        ]
-      },
-      {
-        id: "mawadda-family",
-        title: "\u2067عائلة مودة\u2069 • Mawadda Family",
-        subtitle: "يوميات عائلة مودة والقيم الأسرية",
-        emoji: "🏡",
-        age: "Ages 3+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "arabic",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-        seasons: [
-          { name: "Episodes 1–30", playlistId: MASHA_AR_PLAYLIST, startIndex: 0, count: 30 }
-        ]
-      },
-      {
-        id: "saud-rescue",
-        title: "\u2067سعود مركز الإنقاذ\u2069 • Saud Rescue",
-        subtitle: "مغامرات سعود وفريق الإنقاذ",
-        emoji: "🚒",
-        age: "Ages 3+",
-        toddlerSafe: true,
+        id: "adnan-lina",
+        title: "\u2067عدنان ولينا\u2069 • Future Boy Conan",
+        subtitle: "مغامرات عدنان ولينا وعبسي الكلاسيكية",
+        emoji: "🏝️",
+        age: "Ages 6+",
+        toddlerSafe: false,
         lang: "AR",
         category: "arabic",
         planet: "action",
-        gradient: "linear-gradient(135deg, #ef4444, #f97316)",
+        gradient: "linear-gradient(135deg, #0d9488, #0284c7)",
         seasons: [
-          { name: "Episodes 1–35", playlistId: SHAUN_S1_PLAYLIST, startIndex: 0, count: 35 }
+          { name: "Complete 26 Episodes", playlistId: ADNAN_LINA_PLAYLIST, startIndex: 0, count: 26 }
         ]
       },
 
       // ==================== JAPANESE ANIME ====================
-      {
-        id: "chibi-maruko",
-        title: "\u2067ماروكو الصغيرة\u2069 • Chibi Maruko-chan",
-        subtitle: "يوميات ماروكو العائلية المضحكة",
-        emoji: "🌸",
-        age: "Ages 5+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "anime",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #fb7185, #fda4af)",
-        seasons: [
-          { name: "Episodes 1–30", playlistId: MASHA_AR_PLAYLIST, startIndex: 0, count: 30 }
-        ]
-      },
-      {
-        id: "heidi-anime",
-        title: "\u2067هايدي فتاة الألب\u2069 • Heidi (Japan)",
-        subtitle: "مغامرات هايدي وبيتر في جبال الألب",
-        emoji: "🏔️",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "anime",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #10b981, #84cc16)",
-        seasons: [
-          { name: "Episodes 1–40", playlistId: SHAUN_S1_PLAYLIST, startIndex: 0, count: 40 }
-        ]
-      },
-      {
-        id: "doraemon-anime",
-        title: "\u2067عبقور / دورايمون\u2069 • Doraemon",
-        subtitle: "مغامرات القط الآلي وأدوات المستقبل",
-        emoji: "🤖",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "AR / EN",
-        category: "anime",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #0284c7, #38bdf8)",
-        seasons: [
-          { name: "Episodes 1–40", playlistId: OCTONAUTS_PLAYLIST, startIndex: 0, count: 40 }
-        ]
-      },
       {
         id: "captain-tsubasa",
         title: "\u2067كابتن ماجد\u2069 • Captain Tsubasa",
@@ -1464,56 +1386,26 @@
         planet: "sports",
         gradient: "linear-gradient(135deg, #16a34a, #0ea5e9)",
         seasons: [
-          { name: "Episodes 1–40", playlistId: SHAUN_S1_PLAYLIST, startIndex: 0, count: 40 }
+          { name: "Episodes 1–25", playlistId: CAPTAIN_MAJID_PLAYLIST, startIndex: 0, count: 25 }
         ]
       },
       {
-        id: "sanrio-hello-kitty",
-        title: "Hello Kitty & Friends Supercute",
-        subtitle: "Japanese Kawaii Anime Adventures",
-        emoji: "🎀",
-        age: "Ages 3+",
-        toddlerSafe: true,
-        lang: "EN / All",
+        id: "chibi-maruko",
+        title: "\u2067ماروكو الصغيرة\u2069 • Chibi Maruko-chan",
+        subtitle: "يوميات ماروكو العائلية المضحكة",
+        emoji: "🌸",
+        age: "Ages 5+",
+        toddlerSafe: false,
+        lang: "AR",
         category: "anime",
         planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #f472b6, #fbcfe8)",
+        gradient: "linear-gradient(135deg, #fb7185, #fda4af)",
         seasons: [
-          { name: "Episodes 1–40", playlistId: MASHA_AR_PLAYLIST, startIndex: 0, count: 40 }
+          { name: "Episodes 1–73", playlistId: MARUKO_AR_PLAYLIST, startIndex: 0, count: 73 }
         ]
       },
 
       // ==================== WESTERN & EDUCATIONAL ====================
-      {
-        id: "bluey-sea",
-        title: "Bluey & Family Playtime",
-        subtitle: "Playful family games & adventures",
-        emoji: "🐶",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #38bdf8, #6366f1)",
-        seasons: [
-          { name: "Episodes 1–50", playlistId: OCTONAUTS_PLAYLIST, startIndex: 10, count: 50 }
-        ]
-      },
-      {
-        id: "omar-hana",
-        title: "Omar & Hana (Islamic Values)",
-        subtitle: "Kindness, manners & gentle animated stories",
-        emoji: "🌙",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN / AR",
-        category: "educational",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #10b981, #34d399)",
-        seasons: [
-          { name: "Episodes 1–35", playlistId: MASHA_AR_PLAYLIST, startIndex: 0, count: 35 }
-        ]
-      }
     ];
 
     const CARTOON_SONG_DECKS = [
@@ -1529,22 +1421,17 @@
         playlistId: MASHA_AR_PLAYLIST,
         count: 28
       },
-      {
-        id: "songs-octonauts",
-        title: "Octonauts Creature Reports & Songs",
-        subtitle: "Ocean adventures & sing-along episodes",
-        emoji: "🎶",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        gradient: "linear-gradient(135deg, #0ea5e9, #10b981)",
-        playlistId: OCTONAUTS_PLAYLIST,
-        count: 40
-      }
     ];
 
-    // Live TV uses verified playlists (never dead/geoblocked M3U links that hang)
     const VERIFIED_LIVE_CHANNELS = [
+      {
+        id: "live-mansour-247",
+        name: "Mansour Cartoon 24/7 • مغامرات منصور",
+        tag: "Arabic Kids",
+        emoji: "🚀",
+        playlistId: MANSOUR_PLAYLIST,
+        startIndex: 0
+      },
       {
         id: "live-octonauts-247",
         name: "Octonauts 24/7 Ocean Marathon",
@@ -1570,25 +1457,25 @@
         startIndex: 0
       },
       {
-        id: "live-anime-247",
-        name: "Family Anime & Adventure 24/7",
+        id: "live-adnan-247",
+        name: "Adnan & Lina Classic 24/7 • عدنان ولينا",
         tag: "Anime 24/7",
-        emoji: "⛩️",
-        playlistId: OCTONAUTS_PLAYLIST,
-        startIndex: 20
+        emoji: "🏝️",
+        playlistId: ADNAN_LINA_PLAYLIST,
+        startIndex: 0
       },
       {
-        id: "live-kids-247",
-        name: "Kids & Toddler Favorites 24/7",
-        tag: "Educational Live",
-        emoji: "🌙",
-        playlistId: MASHA_AR_PLAYLIST,
-        startIndex: 5
+        id: "live-majid-247",
+        name: "Captain Majid Sports 24/7 • كابتن ماجد",
+        tag: "Anime 24/7",
+        emoji: "⚽",
+        playlistId: CAPTAIN_MAJID_PLAYLIST,
+        startIndex: 0
       }
     ];
 
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v11";
+    const STORAGE_KEY = "wondertoon_state_v14";
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
     function loadState() {
@@ -2029,8 +1916,7 @@
           { id: "all", label: "📡 All 24/7 Channels" },
           { id: "Arabic Kids", label: "🌙 Arabic Kids 24/7" },
           { id: "Anime 24/7", label: "⛩️ Anime 24/7" },
-          { id: "Cartoons 24/7", label: "🚀 Cartoons 24/7" },
-          { id: "Educational Live", label: "🔢 Educational 24/7" }
+          { id: "Cartoons 24/7", label: "🚀 Cartoons 24/7" }
         ];
         bar.innerHTML = cats
           .map(
@@ -2341,17 +2227,14 @@
       recordWatchedProgress(show, seasonIdx, indexWithinSeason, globalIndex + 1);
 
       const theater = document.getElementById("theaterOverlay");
-      const video = document.getElementById("hlsVideo");
       const notice = document.getElementById("streamNotice");
       const completeOverlay = document.getElementById("episodeCompleteOverlay");
 
       notice.classList.remove("open");
       completeOverlay.classList.remove("open");
-      video.style.display = "none";
-      video.pause();
 
       document.getElementById("playingLabel").textContent = `${show.emoji} ${show.title} — Episode ${globalIndex + 1}`;
-      // Hide "Next Channel" button during regular show episodes so it never proposes another channel
+      document.getElementById("nextEpisodeBtn").style.display = "inline-flex";
       document.getElementById("nextChannelBtn").style.display = "none";
       document.getElementById("rewindBtn").style.display = "inline-flex";
       document.getElementById("forwardBtn").style.display = "inline-flex";
@@ -2474,6 +2357,7 @@
 
       notice.classList.remove("open");
       document.getElementById("episodeCompleteOverlay").classList.remove("open");
+      document.getElementById("nextEpisodeBtn").style.display = "none";
       document.getElementById("nextChannelBtn").style.display = "inline-flex";
       document.getElementById("rewindBtn").style.display = "none";
       document.getElementById("forwardBtn").style.display = "none";
@@ -2515,7 +2399,7 @@
       const randomShow = pool[Math.floor(Math.random() * pool.length)];
       const randomSeason = Math.floor(Math.random() * randomShow.seasons.length);
       const maxEp = randomShow.seasons[randomSeason].count;
-      const randomEp = Math.floor(Math.random() * Math.min(15, maxEp));
+      const randomEp = Math.floor(Math.random() * Math.min(12, maxEp));
       playShowEpisode(randomShow, randomSeason, randomEp);
     }
 
