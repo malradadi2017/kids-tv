@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>WonderToon TV — Kids & Anime Theater</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+      --pattern-color: rgba(56, 189, 248, 0.14);
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0ea5e9;
+      --secondary: #f97316;
+      --mint: #10b981;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+      --border: #e2e8f0;
+      --focus-ring: #f59e0b;
+      --focus-glow: rgba(245, 158, 11, 0.5);
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    body.night-mode {
+      --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #311042 100%);
+      --pattern-color: rgba(250, 204, 21, 0.12);
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --secondary: #fb923c;
+      --mint: #34d399;
+      --purple: #a78bfa;
+      --pink: #f472b6;
+      --border: #334155;
+      --focus-ring: #fde047;
+      --focus-glow: rgba(253, 224, 71, 0.45);
+      --shadow: 0 12px 28px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text);
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      padding: 26px 42px 60px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 12% 18%, var(--pattern-color) 0 18px, transparent 19px),
+        radial-gradient(circle at 86% 14%, var(--pattern-color) 0 26px, transparent 27px),
+        radial-gradient(circle at 75% 82%, var(--pattern-color) 0 22px, transparent 23px),
+        radial-gradient(circle at 18% 85%, var(--pattern-color) 0 16px, transparent 17px);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1640px;
+      margin: 0 auto;
+    }
+
+    /* Local file notice banner */
+    #localOriginBanner {
+      display: none;
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      padding: 14px 20px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.45;
+      box-shadow: var(--shadow);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      box-shadow: 0 8px 18px rgba(236, 72, 153, 0.35);
+      animation: floatBob 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    .brand h1 {
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 13px 22px;
+      border-radius: 999px;
+      border: 3px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .pill-btn.mode-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .pill-btn.surprise-btn {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus {
+      outline: none;
+      border-color: var(--focus-ring) !important;
+      box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.2) !important;
+      transform: scale(1.05) translateY(-2px);
+      z-index: 10;
+    }
+
+    .category-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cat-chip {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .cat-chip.active {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #ffffff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 24px;
+    }
+
+    .show-card {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card-banner {
+      height: 155px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .card-emoji {
+      font-size: 3.6rem;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
+      transition: transform 0.2s ease;
+    }
+
+    .show-card:focus .card-emoji, .show-card:hover .card-emoji {
+      transform: scale(1.14) rotate(-4deg);
+    }
+
+    .age-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .lang-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.3;
+      unicode-bidi: isolate;
+    }
+
+    .card-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 700;
+      unicode-bidi: isolate;
+    }
+
+    .card-cta {
+      margin-top: auto;
+      padding-top: 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hide-live-btn {
+      display: none;
+      margin-top: 10px;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    body.parent-unlocked .hide-live-btn {
+      display: block;
+    }
+
+    .overlay-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .overlay-modal.open {
+      display: flex;
+    }
+
+    .episode-sheet {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 28px;
+      width: 100%;
+      max-width: 980px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .sheet-header {
+      padding: 22px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .sheet-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sheet-emoji {
+      font-size: 2.6rem;
+    }
+
+    .sheet-header h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.7rem;
+      unicode-bidi: isolate;
+    }
+
+    .episode-grid {
+      padding: 24px 28px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .ep-btn {
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 14px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      font-family: 'Fredoka', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease;
+    }
+
+    .ep-num {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .ep-label {
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    #theaterOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 150;
+      flex-direction: column;
+    }
+
+    #theaterOverlay.open {
+      display: flex;
+    }
+
+    #ytPlayerWrap, #hlsVideo {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #000;
+    }
+
+    #ytPlayerWrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    #theaterHud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 32px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      z-index: 160;
+      transition: opacity 0.3s ease;
+    }
+
+    #playingLabel {
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+      unicode-bidi: isolate;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.25);
+      background: #1e293b;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .modal-btn.primary {
+      background: #f97316;
+      border-color: #f97316;
+    }
+
+    #streamNotice {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      z-index: 155;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      padding: 24px;
+    }
+
+    #streamNotice.open {
+      display: flex;
+    }
+
+    .confetti-dot {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 300;
+      animation: popConfetti 0.9s ease-out forwards;
+    }
+
+    @keyframes popConfetti {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="localOriginBanner">
+      ⚠️ <strong>Local File Preview Mode Detected:</strong> YouTube blocks embedded playback when an HTML file is opened directly from local storage (<code>content://</code> or <code>file://</code>). Host this file on <strong>GitHub Pages</strong> or <strong>Netlify Drop</strong> (<code>https://</code>) so all episode players load with a valid domain header.
+    </div>
+
+    <header>
+      <div class="brand">
+        <div class="logo-badge">🎬</div>
+        <div>
+          <h1>WonderToon TV</h1>
+          <p>Cartoons, Anime & Kids Theater</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="pill-btn nav-item mode-active" id="tabShows" onclick="switchMode('shows')">
+          🍿 Pick a Show (Episodes)
+        </button>
+        <button type="button" class="pill-btn nav-item" id="tabLive" onclick="switchMode('live')">
+          📡 Live TV Channels
+        </button>
+        <button type="button" class="pill-btn surprise-btn nav-item" onclick="surpriseMe()">
+          ✨ Surprise Me!
+        </button>
+        <button type="button" class="pill-btn nav-item" id="themeBtn" onclick="toggleTheme()">
+          🌙 Night Mode
+        </button>
+        <button type="button" class="pill-btn nav-item" id="parentBtn" onclick="toggleParentLock()">
+          🔒 Parent
+        </button>
+      </div>
+    </header>
+
+    <div class="category-bar" id="categoryBar"></div>
+
+    <main class="grid" id="mainGrid"></main>
+  </div>
+
+  <div class="overlay-modal" id="episodeModal">
+    <div class="episode-sheet">
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <span class="sheet-emoji" id="sheetEmoji">🐻</span>
+          <div>
+            <h2 id="sheetTitle">Show Title</h2>
+            <p id="sheetSubtitle" style="color:var(--muted); font-weight:700;">Pick an episode to start watching</p>
+          </div>
+        </div>
+        <button type="button" class="pill-btn nav-item" id="closeSheetBtn" onclick="closeEpisodeModal()">
+          ⬅️ Back to Shows
+        </button>
+      </div>
+      <div class="episode-grid" id="episodeGrid"></div>
+    </div>
+  </div>
+
+  <div id="theaterOverlay">
+    <div id="theaterHud">
+      <div id="playingLabel">Now Playing</div>
+      <div class="hud-actions">
+        <button type="button" class="modal-btn primary nav-item" id="nextEpBtn" style="display:none;" onclick="playNextEpisode()">
+          ⏭️ Next Episode
+        </button>
+        <button type="button" class="modal-btn nav-item" id="exitTheaterBtn" onclick="closeTheater()">
+          ⬅️ Back
+        </button>
+      </div>
+    </div>
+
+    <div id="ytPlayerWrap" style="display:none;">
+      <div id="ytApiTarget"></div>
+    </div>
+    <video id="hlsVideo" style="display:none;" playsinline autoplay></video>
+
+    <div id="streamNotice">
+      <div style="font-size:3.5rem;">🛸</div>
+      <h2 id="noticeTitle" style="font-family:'Fredoka',sans-serif; font-size:1.8rem;">This channel is taking a nap!</h2>
+      <p id="noticeDesc" style="color:#cbd5e1; max-width:480px;">Live broadcasts sometimes go offline for a bit. Let's pick another fun cartoon!</p>
+      <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+        <button type="button" class="modal-btn primary" onclick="surpriseMe()">✨ Try Another Cartoon</button>
+        <button type="button" class="modal-btn" onclick="closeTheater()">⬅️ Back to List</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ON_DEMAND_SHOWS = [
+      {
+        id: "masha-en",
+        title: "Masha and the Bear",
+        subtitle: "Funny forest adventures (English)",
+        emoji: "🐻",
+        age: "Ages 2+",
+        lang: "EN",
+        category: "toddler",
+        gradient: "linear-gradient(135deg, #f43f5e, #fb923c)",
+        playlistId: "PL-yqdhzdKqQRAm93SDGOtPK8KIe2QZQTO",
+        episodeCount: 40
+      },
+      {
+        id: "masha-ar",
+        title: "\u2067ماشا والدب\u2069 • Masha Arabic",
+        subtitle: "مغامرات ماشا والدب بالعربية",
+        emoji: "👧🏼",
+        age: "Ages 2+",
+        lang: "AR",
+        category: "arabic",
+        gradient: "linear-gradient(135deg, #ec4899, #f59e0b)",
+        playlistId: "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq",
+        episodeCount: 35
+      },
+      {
+        id: "mansour",
+        title: "\u2067مغامرات منصور\u2069 • Mansour",
+        subtitle: "مغامرات منصور وأصدقائه",
+        emoji: "🚀",
+        age: "Ages 6+",
+        lang: "AR",
+        category: "arabic",
+        gradient: "linear-gradient(135deg, #0284c7, #38bdf8)",
+        playlistId: "UUe8_7_7sW3zZ7b5V_X5w5Yw",
+        episodeCount: 35
+      },
+      {
+        id: "booba",
+        title: "Booba • \u2067بوبا\u2069",
+        subtitle: "Silly slapstick comedy — no dialogue needed!",
+        emoji: "👾",
+        age: "Ages 2+",
+        lang: "All Ages",
+        category: "toddler",
+        gradient: "linear-gradient(135deg, #8b5cf6, #ec4899)",
+        playlistId: "PL39297B6E3C3B1A2B",
+        episodeCount: 30
+      },
+      {
+        id: "omar-hana",
+        title: "Omar & Hana",
+        subtitle: "Kindness, values & gentle songs",
+        emoji: "🌙",
+        age: "Ages 2+",
+        lang: "EN / AR",
+        category: "toddler",
+        gradient: "linear-gradient(135deg, #10b981, #34d399)",
+        playlistId: "UU178EmfQAV3OT-UpuO6WUMg",
+        episodeCount: 30
+      },
+      {
+        id: "dania",
+        title: "\u2067كرتون دانية\u2069 • Dania MBC3",
+        subtitle: "مغامرات دانية وعزوز الممتعة",
+        emoji: "🎀",
+        age: "Ages 6+",
+        lang: "AR",
+        category: "arabic",
+        gradient: "linear-gradient(135deg, #d946ef, #f43f5e)",
+        playlistId: "PL-r7gU2pjmdR4tuqB-854K-TNFXtrvkCY",
+        episodeCount: 25
+      },
+      {
+        id: "timon-pumbaa",
+        title: "Timon & Pumbaa",
+        subtitle: "Hakuna Matata jungle comedy",
+        emoji: "🐗",
+        age: "Ages 5+",
+        lang: "EN",
+        category: "western",
+        gradient: "linear-gradient(135deg, #eab308, #84cc16)",
+        playlistId: "PL7204133D4031F6F9",
+        episodeCount: 25
+      },
+      {
+        id: "spacetoon-classics",
+        title: "\u2067كنوز سبيستون\u2069 • Spacetoon",
+        subtitle: "عهد الأصدقاء وكلاسيكيات سبيستون",
+        emoji: "🪐",
+        age: "Ages 6+",
+        lang: "AR",
+        category: "anime",
+        gradient: "linear-gradient(135deg, #2563eb, #7c3aed)",
+        playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa",
+        episodeCount: 30
+      },
+      {
+        id: "chibi-maruko",
+        title: "\u2067ماروكو الصغيرة\u2069 • Chibi Maruko",
+        subtitle: "يوميات ماروكو العائلية المضحكة",
+        emoji: "🌸",
+        age: "Ages 5+",
+        lang: "AR",
+        category: "anime",
+        gradient: "linear-gradient(135deg, #fb7185, #fda4af)",
+        playlistId: "UUuQKih3Ac3NABADQKQdeV6A",
+        episodeCount: 30
+      },
+      {
+        id: "bluey",
+        title: "Bluey Full Episodes",
+        subtitle: "Playful family games with Bluey & Bingo",
+        emoji: "🐶",
+        age: "Ages 2+",
+        lang: "EN",
+        category: "toddler",
+        gradient: "linear-gradient(135deg, #38bdf8, #6366f1)",
+        playlistId: "PL9352431B97A17471",
+        episodeCount: 30
+      }
+    ];
+
+    const LIVE_SOURCES = [
+      "https://iptv-org.github.io/iptv/categories/animation.m3u",
+      "https://iptv-org.github.io/iptv/categories/kids.m3u"
+    ];
+    const PARENT_PIN = "1234";
+    const BLOCKED_KEY = "wondertoon_blocked_live_v1";
+
+    const VERIFIED_LIVE_CHANNELS = [
+      { name: "Spacetoon Arabic", tag: "Arabic Kids", emoji: "🪐", url: "https://streams.spacetoon.com/live/stchannel/smil:livesmil.smil/playlist.m3u8" },
+      { name: "RetroCrush Anime", tag: "Anime 24/7", emoji: "⛩️", url: "https://amg01201-cinedigm-amg01201c1-rakuten-us-1140.playouts.now.amagi.tv/playlist/amg01201-cinedigm-retrocrush-rakutenus/playlist.m3u8" },
+      { name: "PBS Kids Live", tag: "Kids English", emoji: "🧸", url: "https://2-fss-2.streamhoster.com/pl_140/amlst:200914-1298290/playlist.m3u8" }
+    ];
+
+    // Show local origin warning if opened via content:// or file://
+    const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
+    if (!isHttpOrigin) {
+      document.getElementById("localOriginBanner").style.display = "block";
+    }
+
+    function loadBlockedSet() {
+      try {
+        const raw = window.localStorage ? localStorage.getItem(BLOCKED_KEY) : null;
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function saveBlockedSet(setObj) {
+      try {
+        if (window.localStorage) {
+          localStorage.setItem(BLOCKED_KEY, JSON.stringify([...setObj]));
+        }
+      } catch (_) {}
+    }
+
+    let currentMode = "shows";
+    let currentCategory = "all";
+    let liveChannels = [...VERIFIED_LIVE_CHANNELS];
+    let blockedLive = loadBlockedSet();
+    let isParentUnlocked = false;
+    let activeShow = null;
+    let activeEpisodeIndex = 0;
+    let hlsInstance = null;
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let audioCtx = null;
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+    };
+
+    function playPopSound(freq = 520, duration = 0.06) {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    async function loadLivePlaylists() {
+      try {
+        const texts = await Promise.all(
+          LIVE_SOURCES.map((u) => fetch(u).then((r) => (r.ok ? r.text() : "")).catch(() => ""))
+        );
+        const parsed = [];
+        const seen = new Set(VERIFIED_LIVE_CHANNELS.map((c) => c.url));
+        const allowedLangHints = /arabic|spacetoon|mbc|majid|ajeel|baraem|jeem|english|nick|cartoon|disney|anime|retrocrush|hidive|toon|kids|pbs|boing|baby|junior/i;
+
+        for (const text of texts) {
+          if (!text) continue;
+          const lines = text.split(/\r?\n/);
+          let meta = null;
+          for (let line of lines) {
+            line = line.trim();
+            if (line.startsWith("#EXTINF:")) {
+              const name = line.slice(line.lastIndexOf(",") + 1).replace(/\s*\(\d+p\)/gi, "").trim();
+              meta = { name };
+            } else if (line.startsWith("http") && meta) {
+              if (!seen.has(line) && allowedLangHints.test(meta.name)) {
+                seen.add(line);
+                const isAnime = /anime|retrocrush|hidive|naruto|conan|pokemon/i.test(meta.name);
+                const isArabic = /arabic|spacetoon|mbc|majid|baraem|jeem|عرب/i.test(meta.name);
+                parsed.push({
+                  ...meta,
+                  url: line,
+                  emoji: isArabic ? "🌙" : isAnime ? "🌸" : "📺",
+                  tag: isArabic ? "Arabic Kids" : isAnime ? "Anime 24/7" : "Cartoons Live"
+                });
+              }
+              meta = null;
+            }
+          }
+        }
+        if (parsed.length) {
+          liveChannels = [...VERIFIED_LIVE_CHANNELS, ...parsed];
+          if (currentMode === "live") renderMainGrid();
+        }
+      } catch (_) {}
+    }
+
+    function renderCategoryBar() {
+      const bar = document.getElementById("categoryBar");
+      const cats = currentMode === "shows"
+        ? [
+            { id: "all", label: "🌈 All Shows" },
+            { id: "toddler", label: "🧸 Little Kids (2+)" },
+            { id: "arabic", label: "🌙 Arabic Favorites" },
+            { id: "anime", label: "🌸 Anime & Spacetoon" },
+            { id: "western", label: "🦁 Funny Cartoons" }
+          ]
+        : [
+            { id: "all", label: "📡 All Live Channels" },
+            { id: "Arabic Kids", label: "🌙 Arabic Kids TV" },
+            { id: "Anime 24/7", label: "🌸 Anime 24/7" },
+            { id: "Cartoons Live", label: "🚀 Cartoons Live" }
+          ];
+
+      bar.innerHTML = cats
+        .map(
+          (c) => `
+          <button type="button" class="cat-chip nav-item ${currentCategory === c.id ? "active" : ""}"
+            onclick="selectCategory('${c.id}')">${c.label}</button>`
+        )
+        .join("");
+    }
+
+    function selectCategory(catId) {
+      playPopSound(600);
+      currentCategory = catId;
+      renderCategoryBar();
+      renderMainGrid();
+    }
+
+    function switchMode(mode) {
+      playPopSound(640);
+      currentMode = mode;
+      currentCategory = "all";
+      document.getElementById("tabShows").classList.toggle("mode-active", mode === "shows");
+      document.getElementById("tabLive").classList.toggle("mode-active", mode === "live");
+      renderCategoryBar();
+      renderMainGrid();
+    }
+
+    function renderMainGrid() {
+      const grid = document.getElementById("mainGrid");
+      grid.innerHTML = "";
+
+      if (currentMode === "shows") {
+        const list = ON_DEMAND_SHOWS.filter(
+          (s) => currentCategory === "all" || s.category === currentCategory
+        );
+
+        list.forEach((show) => {
+          const card = document.createElement("div");
+          card.className = "show-card nav-item";
+          card.tabIndex = 0;
+          card.innerHTML = `
+            <div class="card-banner" style="background: ${show.gradient};">
+              <span class="age-pill">${show.age}</span>
+              <span class="lang-pill">${show.lang}</span>
+              <div class="card-emoji">${show.emoji}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${show.title}</div>
+              <div class="card-sub">${show.subtitle}</div>
+              <div class="card-cta">
+                <span>Pick Episode (1–${show.episodeCount})</span>
+                <span>▶️</span>
+              </div>
+            </div>
+          `;
+          card.onclick = () => openEpisodePicker(show);
+          card.onkeydown = (e) => { if (e.key === "Enter") openEpisodePicker(show); };
+          grid.appendChild(card);
+        });
+      } else {
+        const list = liveChannels.filter((ch) => {
+          if (blockedLive.has(ch.url)) return false;
+          if (currentCategory !== "all" && ch.tag !== currentCategory) return false;
+          return true;
+        });
+
+        const gradients = [
+          "linear-gradient(135deg, #0ea5e9, #38bdf8)",
+          "linear-gradient(135deg, #8b5cf6, #ec4899)",
+          "linear-gradient(135deg, #f97316, #facc15)",
+          "linear-gradient(135deg, #10b981, #06b6d4)"
+        ];
+
+        list.forEach((ch, idx) => {
+          const card = document.createElement("div");
+          card.className = "show-card nav-item";
+          card.tabIndex = 0;
+          card.innerHTML = `
+            <div class="card-banner" style="background: ${gradients[idx % gradients.length]};">
+              <span class="age-pill">LIVE</span>
+              <span class="lang-pill">${ch.tag}</span>
+              <div class="card-emoji">${ch.emoji || "📺"}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${ch.name}</div>
+              <div class="card-sub">24/7 Live Broadcast</div>
+              <div class="card-cta">
+                <span>Watch Live Now</span>
+                <span>📡</span>
+              </div>
+              <button type="button" class="hide-live-btn" onclick="event.stopPropagation(); hideLiveChannel('${encodeURIComponent(ch.url)}')">Hide Channel</button>
+            </div>
+          `;
+          card.onclick = () => playLiveStream(ch);
+          card.onkeydown = (e) => { if (e.key === "Enter") playLiveStream(ch); };
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function openEpisodePicker(show) {
+      playPopSound(700);
+      activeShow = show;
+      document.getElementById("sheetEmoji").textContent = show.emoji;
+      document.getElementById("sheetTitle").textContent = show.title;
+      document.getElementById("sheetSubtitle").textContent = `${show.age} • Choose any episode below`;
+
+      const epGrid = document.getElementById("episodeGrid");
+      epGrid.innerHTML = "";
+
+      for (let i = 0; i < show.episodeCount; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ep-btn nav-item";
+        btn.innerHTML = `
+          <span class="ep-num">Episode ${i + 1}</span>
+          <span class="ep-label">▶️ Tap to Play</span>
+        `;
+        btn.onclick = () => playShowEpisode(show, i);
+        epGrid.appendChild(btn);
+      }
+
+      document.getElementById("episodeModal").classList.add("open");
+      epGrid.querySelector("button")?.focus();
+    }
+
+    function closeEpisodeModal() {
+      playPopSound(440);
+      document.getElementById("episodeModal").classList.remove("open");
+    }
+
+    function playShowEpisode(show, index) {
+      playPopSound(780, 0.1);
+      activeShow = show;
+      activeEpisodeIndex = index;
+
+      const theater = document.getElementById("theaterOverlay");
+      const ytWrap = document.getElementById("ytPlayerWrap");
+      const video = document.getElementById("hlsVideo");
+      const notice = document.getElementById("streamNotice");
+
+      notice.classList.remove("open");
+      video.style.display = "none";
+      video.pause();
+
+      document.getElementById("playingLabel").textContent = `${show.emoji} ${show.title} — Episode ${index + 1}`;
+      document.getElementById("nextEpBtn").style.display = "inline-block";
+
+      ytWrap.style.display = "block";
+      theater.classList.add("open");
+
+      if (ytPlayer && typeof ytPlayer.loadPlaylist === "function") {
+        ytPlayer.loadPlaylist({ list: show.playlistId, listType: "playlist", index: index });
+      } else if (ytApiReady && window.YT && YT.Player) {
+        ytPlayer = new YT.Player("ytApiTarget", {
+          width: "100%",
+          height: "100%",
+          playerVars: {
+            listType: "playlist",
+            list: show.playlistId,
+            index: index,
+            autoplay: 1,
+            rel: 0,
+            modestbranding: 1,
+            iv_load_policy: 3,
+            playsinline: 1,
+            origin: isHttpOrigin ? window.location.origin : undefined
+          },
+          events: {
+            onError: () => {
+              document.getElementById("noticeTitle").textContent = "Host via HTTPS to Unlock Player";
+              document.getElementById("noticeDesc").textContent =
+                "YouTube Error 153 occurs when opened from local storage (content://). Upload this HTML file to GitHub Pages or Netlify Drop (https://) to play episodes.";
+              notice.classList.add("open");
+            }
+          }
+        });
+      } else {
+        // Fallback direct iframe with strict-origin-when-cross-origin
+        ytWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(show.playlistId)}&index=${index}&autoplay=1&rel=0&modestbranding=1" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      }
+
+      document.getElementById("exitTheaterBtn").focus();
+    }
+
+    function playNextEpisode() {
+      if (!activeShow) return;
+      const nextIdx = (activeEpisodeIndex + 1) % activeShow.episodeCount;
+      playShowEpisode(activeShow, nextIdx);
+    }
+
+    function playLiveStream(ch) {
+      playPopSound(760, 0.1);
+      activeShow = null;
+
+      const theater = document.getElementById("theaterOverlay");
+      const ytWrap = document.getElementById("ytPlayerWrap");
+      const video = document.getElementById("hlsVideo");
+      const notice = document.getElementById("streamNotice");
+
+      notice.classList.remove("open");
+      document.getElementById("noticeTitle").textContent = "This channel is taking a nap!";
+      document.getElementById("noticeDesc").textContent = "Live broadcasts sometimes go offline for a bit. Let's pick another fun cartoon!";
+
+      if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
+        try { ytPlayer.stopVideo(); } catch (_) {}
+      }
+      ytWrap.style.display = "none";
+      document.getElementById("nextEpBtn").style.display = "none";
+      document.getElementById("playingLabel").textContent = `📡 ${ch.name}`;
+
+      video.style.display = "block";
+      theater.classList.add("open");
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      if (window.Hls && Hls.isSupported()) {
+        hlsInstance = new Hls({ enableWorker: true });
+        hlsInstance.loadSource(ch.url);
+        hlsInstance.attachMedia(video);
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) notice.classList.add("open");
+        });
+      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = ch.url;
+        video.play().catch(() => {});
+      } else {
+        notice.classList.add("open");
+      }
+
+      document.getElementById("exitTheaterBtn").focus();
+    }
+
+    function closeTheater() {
+      playPopSound(420);
+      const theater = document.getElementById("theaterOverlay");
+      const ytWrap = document.getElementById("ytPlayerWrap");
+      const video = document.getElementById("hlsVideo");
+
+      if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
+        try { ytPlayer.stopVideo(); } catch (_) {}
+      }
+      ytWrap.style.display = "none";
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      video.pause();
+      video.removeAttribute("src");
+      video.style.display = "none";
+      theater.classList.remove("open");
+    }
+
+    function surpriseMe() {
+      spawnConfetti();
+      playPopSound(880, 0.14);
+      const randomShow = ON_DEMAND_SHOWS[Math.floor(Math.random() * ON_DEMAND_SHOWS.length)];
+      const randomEp = Math.floor(Math.random() * Math.min(15, randomShow.episodeCount));
+      playShowEpisode(randomShow, randomEp);
+    }
+
+    function spawnConfetti() {
+      const colors = ["#f43f5e", "#f59e0b", "#10b981", "#38bdf8", "#a855f7"];
+      for (let i = 0; i < 28; i++) {
+        const dot = document.createElement("div");
+        dot.className = "confetti-dot";
+        dot.style.left = "50%";
+        dot.style.top = "18%";
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty("--tx", `${(Math.random() - 0.5) * 520}px`);
+        dot.style.setProperty("--ty", `${(Math.random() - 0.2) * 420}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 950);
+      }
+    }
+
+    function toggleTheme() {
+      playPopSound(580);
+      const isNight = document.body.classList.toggle("night-mode");
+      document.getElementById("themeBtn").textContent = isNight ? "☀️ Day Mode" : "🌙 Night Mode";
+    }
+
+    function toggleParentLock() {
+      if (isParentUnlocked) {
+        isParentUnlocked = false;
+        document.body.classList.remove("parent-unlocked");
+        document.getElementById("parentBtn").textContent = "🔒 Parent";
+        return;
+      }
+      const pin = prompt("Enter Parent PIN (Default: 1234):");
+      if (pin === PARENT_PIN) {
+        isParentUnlocked = true;
+        document.body.classList.add("parent-unlocked");
+        document.getElementById("parentBtn").textContent = "🔓 Parent ON";
+      }
+    }
+
+    function hideLiveChannel(encodedUrl) {
+      blockedLive.add(decodeURIComponent(encodedUrl));
+      saveBlockedSet(blockedLive);
+      renderMainGrid();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" || e.key === "Backspace") {
+        if (document.getElementById("theaterOverlay").classList.contains("open")) {
+          e.preventDefault();
+          closeTheater();
+          return;
+        }
+        if (document.getElementById("episodeModal").classList.contains("open")) {
+          e.preventDefault();
+          closeEpisodeModal();
+          return;
+        }
+      }
+
+      if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+
+      const scope = document.getElementById("theaterOverlay").classList.contains("open")
+        ? document.getElementById("theaterOverlay")
+        : document.getElementById("episodeModal").classList.contains("open")
+        ? document.getElementById("episodeModal")
+        : document;
+
+      const items = [...scope.querySelectorAll(".nav-item")].filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+
+      const current = document.activeElement;
+      if (!items.includes(current)) {
+        items[0].focus();
+        playPopSound(480, 0.04);
+        return;
+      }
+
+      const rect = current.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      let best = null;
+      let bestScore = Infinity;
+
+      for (const el of items) {
+        if (el === current) continue;
+        const r = el.getBoundingClientRect();
+        const dx = r.left + r.width / 2 - cx;
+        const dy = r.top + r.height / 2 - cy;
+
+        if (e.key === "ArrowRight" && dx <= 10) continue;
+        if (e.key === "ArrowLeft" && dx >= -10) continue;
+        if (e.key === "ArrowDown" && dy <= 10) continue;
+        if (e.key === "ArrowUp" && dy >= -10) continue;
+
+        const dist = (e.key === "ArrowLeft" || e.key === "ArrowRight")
+          ? Math.abs(dx) + Math.abs(dy) * 2.4
+          : Math.abs(dy) + Math.abs(dx) * 2.4;
+
+        if (dist < bestScore) {
+          bestScore = dist;
+          best = el;
+        }
+      }
+
+      if (best) {
+        best.focus();
+        best.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        playPopSound(480, 0.04);
+      }
+    });
+
+    renderCategoryBar();
+    renderMainGrid();
+    loadLivePlaylists();
+  </script>
+</body>
+</html>
