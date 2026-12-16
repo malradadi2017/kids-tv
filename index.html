@@ -9,12 +9,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v6 — Ultimate Family Theater & Intercom</title>
+  <title>WonderToon TV — Kid-Locked Cartoons, Anime & Family Theater</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
     :root {
@@ -170,12 +169,6 @@
 
     .pill-btn.surprise-btn {
       background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      border-color: transparent;
-      color: #ffffff;
-    }
-
-    .pill-btn.call-btn {
-      background: linear-gradient(135deg, #10b981, #059669);
       border-color: transparent;
       color: #ffffff;
     }
@@ -727,50 +720,6 @@
       cursor: pointer;
     }
 
-    /* WebRTC Living Room Intercom Modal */
-    .intercom-card {
-      background: var(--surface);
-      border: 3px solid #10b981;
-      border-radius: 28px;
-      padding: 24px;
-      width: 100%;
-      max-width: 760px;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .video-stage {
-      position: relative;
-      background: #0f172a;
-      border-radius: 20px;
-      height: 340px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #cbd5e1;
-    }
-
-    #remoteVideo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    #localVideo {
-      position: absolute;
-      bottom: 14px;
-      right: 14px;
-      width: 140px;
-      height: 105px;
-      border-radius: 14px;
-      border: 2px solid #ffffff;
-      object-fit: cover;
-      background: #1e293b;
-    }
-
     /* Kid-Locked Fullscreen Theater */
     #theaterOverlay {
       display: none;
@@ -992,7 +941,7 @@
         <div class="logo-badge">🎬</div>
         <div>
           <h1>WonderToon TV</h1>
-          <p>Kid-Locked Theater • Two Profiles • Family Shelf & Intercom</p>
+          <p>Pure Kid-Locked Theater • Zero External Apps • Zero Camera/Mic Access</p>
         </div>
       </div>
 
@@ -1006,9 +955,6 @@
         </button>
         <button type="button" class="pill-btn surprise-btn nav-item" onclick="surpriseMe()">
           ✨ Surprise Me!
-        </button>
-        <button type="button" class="pill-btn call-btn nav-item" onclick="openIntercomModal()">
-          📞 Call Mom / Dad
         </button>
         <button type="button" class="pill-btn nav-item" id="themeBtn" onclick="toggleTheme()">
           🌙 Night
@@ -1039,7 +985,7 @@
     <section id="parentDrawer">
       <div class="parent-row">
         <div>
-          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:#ef4444;">🔓 Parent Guardrails & Family Shelf</strong>
+          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:#ef4444;">🔓 Parent Guardrails & Custom Shelf</strong>
           <p style="color:var(--muted); font-size:0.9rem; font-weight:700;">Add your custom YouTube playlist (e.g. Oops Mart family anime), set timers, or hide any show.</p>
         </div>
         <button type="button" class="pill-btn nav-item" onclick="lockParentMode()">✅ Save & Lock</button>
@@ -1100,39 +1046,6 @@
       </div>
       <div class="season-bar" id="seasonBar"></div>
       <div class="episode-grid" id="episodeGrid"></div>
-    </div>
-  </div>
-
-  <!-- WebRTC Living Room Intercom Modal -->
-  <div class="overlay-modal" id="intercomModal">
-    <div class="intercom-card">
-      <div class="parent-row">
-        <div>
-          <h2 style="font-family:'Fredoka',sans-serif; font-size:1.55rem;">📞 Living Room Intercom (TV ↔ Phone)</h2>
-          <p style="color:var(--muted); font-size:0.88rem; font-weight:700;">Share this TV Room Code with Mom or Dad's phone browser to start a direct peer-to-peer video call.</p>
-        </div>
-        <button type="button" class="pill-btn nav-item" onclick="closeIntercomModal()">✖️ Close</button>
-      </div>
-
-      <div class="custom-shelf-box" style="justify-content:space-between;">
-        <div>
-          <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">THIS DEVICE ROOM CODE:</span>
-          <div id="myRoomCode" style="font-family:'Fredoka',sans-serif; font-size:1.45rem; color:var(--primary);">Connecting...</div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" class="custom-input" id="targetRoomInput" placeholder="Enter TV Code to Call" style="min-width:180px;" />
-          <button type="button" class="pill-btn call-btn nav-item" onclick="startPeerCall()">📹 Start Video Call</button>
-          <button type="button" class="pill-btn parent-open nav-item" onclick="endPeerCall()">📵 Hang Up</button>
-        </div>
-      </div>
-
-      <div class="video-stage">
-        <video id="remoteVideo" autoplay playsinline></video>
-        <video id="localVideo" autoplay playsinline muted></video>
-        <div id="callStatusText" style="position:absolute; font-family:'Fredoka',sans-serif; font-size:1.15rem; pointer-events:none;">
-          Ready — Open this same page on phone & enter the TV code above
-        </div>
-      </div>
     </div>
   </div>
 
@@ -1234,11 +1147,7 @@
   </div>
 
   <script>
-    // =========================================================================
-    // MEGA CURATED LIBRARY (ALL SEASONS • ZERO LIVE-ACTION KID VLOGGERS)
-    // =========================================================================
     const BASE_SHOWS = [
-      // ---------------- ARABIC CARTOONS ----------------
       {
         id: "masha-ar",
         title: "\u2067ماشا والدب\u2069 • Masha & The Bear (AR)",
@@ -1328,8 +1237,6 @@
           { name: "Classic Episodes (1–45)", playlistId: "PL7204133D4031F6F9", count: 45 }
         ]
       },
-
-      // ---------------- WESTERN CARTOONS ----------------
       {
         id: "masha-en",
         title: "Masha and the Bear (Complete)",
@@ -1477,8 +1384,6 @@
           { name: "Seasons 1–3 (Ep 1–52)", searchQuery: "Mr Bean Animated Series full episodes official", count: 52 }
         ]
       },
-
-      // ---------------- JAPANESE ANIME ----------------
       {
         id: "spacetoon-classics",
         title: "\u2067كنوز سبيستون\u2069 • Spacetoon Anime",
@@ -1595,8 +1500,6 @@
           { name: "Complete Series (Ep 1–26)", searchQuery: "دروب ريمي حلقات كاملة سبيستون", count: 26 }
         ]
       },
-
-      // ---------------- EDUCATIONAL CARTOONS ----------------
       {
         id: "omar-hana",
         title: "Omar & Hana (All Seasons)",
@@ -1677,7 +1580,7 @@
 
     const BLOCKED_VLOGGER_REGEX = /vlad|niki|nastya|shafa|diana|roma|ryan|blippi|cocomelon|unboxing|toy review|family vlog/i;
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v6";
+    const STORAGE_KEY = "wondertoon_state_v8";
 
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
@@ -1743,16 +1646,10 @@
     let audioCtx = null;
     let deferredInstallPrompt = null;
 
-    // PeerJS WebRTC Intercom State
-    let peerInstance = null;
-    let localStream = null;
-    let activeCall = null;
-
     window.onYouTubeIframeAPIReady = function () {
       ytApiReady = true;
     };
 
-    // PWA Install Prompt Capture for TV / Mobile Home Screen
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
@@ -1833,7 +1730,7 @@
     }
 
     // =========================================================================
-    // TWO-PROFILE SWITCHER (BIG SISTER 7+ vs LITTLE SISTER 2+)
+    // TWO-PROFILE SWITCHER
     // =========================================================================
     function switchProfile(prof) {
       playPopSound(660);
@@ -1852,13 +1749,12 @@
     }
 
     // =========================================================================
-    // CUSTOM FAMILY PLAYLIST SHELF (PARENT EDITABLE)
+    // CUSTOM FAMILY PLAYLIST SHELF
     // =========================================================================
     function saveCustomFamilyShelf() {
       const title = document.getElementById("customShelfTitle").value.trim() || "Family Theater Special";
       let rawPl = document.getElementById("customShelfPlaylist").value.trim();
       if (!rawPl) return;
-      // Extract list= if user pasted full YouTube URL
       const match = rawPl.match(/[?&]list=([^&]+)/);
       if (match) rawPl = match[1];
 
@@ -2010,6 +1906,7 @@
       document.getElementById("autoNextBtn").textContent =
         `🔁 Auto-Play Next Episode: ${appState.autoNext ? "ON" : "OFF"}`;
       document.getElementById("hiddenItemsCount").textContent = appState.hiddenIds.size;
+
       if (appState.customShow) {
         document.getElementById("customShelfTitle").value = appState.customShow.title.replace(/^⭐\s*/, "");
         document.getElementById("customShelfPlaylist").value = appState.customShow.seasons[0].playlistId;
@@ -2061,85 +1958,6 @@
       }
       const mins = Math.ceil(remainingMs / 60000);
       document.getElementById("timerBadge").textContent = `⏳ ${mins}m left`;
-    }
-
-    // =========================================================================
-    // WEBRTC LIVING ROOM INTERCOM (TV ↔ PHONE VIDEO CALLING)
-    // =========================================================================
-    function initPeerIntercom() {
-      if (peerInstance || !window.Peer) return;
-      const shortCode = "TV-" + Math.floor(1000 + Math.random() * 9000);
-      peerInstance = new Peer(shortCode);
-
-      peerInstance.on("open", (id) => {
-        document.getElementById("myRoomCode").textContent = id;
-      });
-
-      peerInstance.on("call", async (incomingCall) => {
-        document.getElementById("intercomModal").classList.add("open");
-        document.getElementById("callStatusText").textContent = "📞 Incoming Family Call — Connecting...";
-        try {
-          localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-          document.getElementById("localVideo").srcObject = localStream;
-          incomingCall.answer(localStream);
-          attachCallEvents(incomingCall);
-        } catch (err) {
-          document.getElementById("callStatusText").textContent = "⚠️ Camera/Mic permission needed on this device.";
-        }
-      });
-
-      peerInstance.on("error", () => {
-        document.getElementById("myRoomCode").textContent = "Offline (Check Net)";
-      });
-    }
-
-    function openIntercomModal() {
-      playPopSound(720);
-      document.getElementById("intercomModal").classList.add("open");
-      initPeerIntercom();
-    }
-
-    function closeIntercomModal() {
-      endPeerCall();
-      document.getElementById("intercomModal").classList.remove("open");
-    }
-
-    async function startPeerCall() {
-      const targetId = document.getElementById("targetRoomInput").value.trim().toUpperCase();
-      if (!targetId || !peerInstance) return;
-      document.getElementById("callStatusText").textContent = `📡 Calling ${targetId}...`;
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        document.getElementById("localVideo").srcObject = localStream;
-        const call = peerInstance.call(targetId, localStream);
-        attachCallEvents(call);
-      } catch (_) {
-        document.getElementById("callStatusText").textContent = "⚠️ Please allow camera and microphone access.";
-      }
-    }
-
-    function attachCallEvents(call) {
-      activeCall = call;
-      call.on("stream", (remoteStream) => {
-        document.getElementById("remoteVideo").srcObject = remoteStream;
-        document.getElementById("callStatusText").style.display = "none";
-      });
-      call.on("close", endPeerCall);
-    }
-
-    function endPeerCall() {
-      if (activeCall) {
-        try { activeCall.close(); } catch (_) {}
-        activeCall = null;
-      }
-      if (localStream) {
-        localStream.getTracks().forEach((t) => t.stop());
-        localStream = null;
-      }
-      document.getElementById("localVideo").srcObject = null;
-      document.getElementById("remoteVideo").srcObject = null;
-      document.getElementById("callStatusText").style.display = "block";
-      document.getElementById("callStatusText").textContent = "Call ended — Ready for next call";
     }
 
     // =========================================================================
@@ -2641,16 +2459,8 @@
       document.getElementById("themeBtn").textContent = isNight ? "☀️ Day" : "🌙 Night";
     }
 
-    // =========================================================================
-    // TV REMOTE D-PAD SPATIAL NAVIGATION
-    // =========================================================================
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" || e.key === "Backspace") {
-        if (document.getElementById("intercomModal").classList.contains("open")) {
-          e.preventDefault();
-          closeIntercomModal();
-          return;
-        }
         if (document.getElementById("pinModal").classList.contains("open")) {
           e.preventDefault();
           closePinModal();
@@ -2672,9 +2482,7 @@
       if (document.activeElement && document.activeElement.tagName === "INPUT") return;
       e.preventDefault();
 
-      const scope = document.getElementById("intercomModal").classList.contains("open")
-        ? document.getElementById("intercomModal")
-        : document.getElementById("pinModal").classList.contains("open")
+      const scope = document.getElementById("pinModal").classList.contains("open")
         ? document.getElementById("pinModal")
         : document.getElementById("theaterOverlay").classList.contains("open")
         ? document.getElementById("theaterOverlay")
@@ -2727,7 +2535,6 @@
       }
     });
 
-    // Register lightweight Service Worker if supported over HTTPS
     if ("serviceWorker" in navigator && isHttpOrigin) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
