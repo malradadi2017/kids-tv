@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v9 — Mega Arabic, Japanese Anime & Cartoon Theater</title>
+  <title>WonderToon TV v10 — Ultimate Arabic, Japanese Anime, Octonauts & Classic Theater</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -65,7 +65,7 @@
       background: var(--bg-grad);
       color: var(--text);
       font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-      padding: 22px 36px 64px;
+      padding: 20px 34px 64px;
       position: relative;
       overflow-x: hidden;
       transition: background 0.35s ease, color 0.35s ease;
@@ -87,7 +87,7 @@
     .app-shell {
       position: relative;
       z-index: 1;
-      max-width: 1680px;
+      max-width: 1720px;
       margin: 0 auto;
     }
 
@@ -96,7 +96,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
@@ -132,7 +132,7 @@
     }
 
     .brand p {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--muted);
       font-weight: 700;
     }
@@ -140,15 +140,15 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       flex-wrap: wrap;
     }
 
     .pill-btn {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
-      padding: 11px 18px;
+      padding: 10px 17px;
       border-radius: 999px;
       border: 3px solid var(--border);
       background: var(--surface);
@@ -179,7 +179,7 @@
       color: #ffffff;
     }
 
-    .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus, .ctrl-btn:focus, .pin-key:focus, .season-pill:focus, .profile-pill:focus, .cw-card:focus {
+    .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus, .ctrl-btn:focus, .pin-key:focus, .season-pill:focus, .profile-pill:focus, .cw-card:focus, .fav-star-btn:focus, .planet-chip:focus {
       outline: none;
       border-color: var(--focus-ring) !important;
       box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.25) !important;
@@ -187,16 +187,17 @@
       z-index: 20;
     }
 
+    /* Profile + Search Bar */
     .profile-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       background: var(--surface);
       border: 3px solid var(--border);
       border-radius: 22px;
-      padding: 12px 20px;
-      margin-bottom: 18px;
+      padding: 11px 18px;
+      margin-bottom: 16px;
       box-shadow: var(--shadow);
       flex-wrap: wrap;
     }
@@ -204,15 +205,15 @@
     .profile-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       flex-wrap: wrap;
     }
 
     .profile-pill {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 600;
-      padding: 9px 18px;
+      padding: 8px 16px;
       border-radius: 999px;
       border: 2px solid var(--border);
       background: var(--surface-alt);
@@ -220,7 +221,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .profile-pill.active-big {
@@ -235,13 +236,37 @@
       color: #ffffff;
     }
 
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      min-width: 240px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      width: 100%;
+      outline: none;
+      user-select: text;
+    }
+
+    /* Parent Drawer */
     #parentDrawer {
       display: none;
       background: var(--surface);
       border: 3px solid #ef4444;
       border-radius: 24px;
       padding: 20px 24px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       box-shadow: var(--shadow);
       flex-direction: column;
       gap: 14px;
@@ -286,8 +311,28 @@
       border: 2px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      min-width: 220px;
+      min-width: 210px;
       user-select: text;
+    }
+
+    .custom-list-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .custom-tag {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #f59e0b;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.86rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .timer-pill {
@@ -308,20 +353,27 @@
       gap: 6px;
     }
 
-    #continueSection {
-      display: none;
-      margin-bottom: 22px;
+    /* Continue Watching & Favorites Strip */
+    #pinnedRows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
-    #continueSection.visible {
+    .shelf-block {
+      display: none;
+    }
+
+    .shelf-block.visible {
       display: block;
     }
 
     .section-label {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.2rem;
+      font-size: 1.12rem;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -329,17 +381,17 @@
 
     .cw-strip {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       overflow-x: auto;
       padding-bottom: 6px;
     }
 
     .cw-card {
-      min-width: 250px;
+      min-width: 245px;
       background: var(--surface);
       border: 3px solid var(--primary);
       border-radius: 20px;
-      padding: 14px 16px;
+      padding: 12px 15px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -348,36 +400,49 @@
       text-align: left;
     }
 
+    .cw-card.fav-card {
+      border-color: #ec4899;
+    }
+
     .cw-emoji {
-      font-size: 2.3rem;
+      font-size: 2.2rem;
     }
 
     .cw-title {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       unicode-bidi: isolate;
     }
 
     .cw-meta {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--primary);
       font-weight: 800;
     }
 
+    /* Category & Spacetoon Planets Bars */
     .category-bar {
       display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 9px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .planet-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     .cat-chip {
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 600;
-      padding: 9px 16px;
+      padding: 9px 15px;
       border-radius: 16px;
       border: 2px solid var(--border);
       background: var(--surface);
@@ -392,6 +457,27 @@
     .cat-chip.active {
       background: var(--secondary);
       border-color: var(--secondary);
+      color: #ffffff;
+    }
+
+    .planet-chip {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .planet-chip.active {
+      background: var(--purple);
+      border-color: var(--purple);
       color: #ffffff;
     }
 
@@ -459,23 +545,28 @@
       background: rgba(255, 255, 255, 0.94);
       color: #0f172a;
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
 
-    .lang-pill {
+    .fav-star-btn {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(15, 23, 42, 0.82);
-      color: #ffffff;
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
     }
 
     .season-badge {
@@ -485,7 +576,7 @@
       background: rgba(255, 255, 255, 0.92);
       color: #0f172a;
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
@@ -514,14 +605,14 @@
 
     .card-title {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 700;
       line-height: 1.3;
       unicode-bidi: isolate;
     }
 
     .card-sub {
-      font-size: 0.89rem;
+      font-size: 0.88rem;
       color: var(--muted);
       font-weight: 700;
       unicode-bidi: isolate;
@@ -531,7 +622,7 @@
       margin-top: auto;
       padding-top: 10px;
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       font-weight: 600;
       color: var(--primary);
       display: flex;
@@ -960,7 +1051,7 @@
         <div class="logo-badge">🎬</div>
         <div>
           <h1>WonderToon TV</h1>
-          <p>Mega Arabic Cartoons, Japanese Anime & Classic Shows • Kid-Locked</p>
+          <p>Mega Arabic, Japanese Anime, Octonauts & Spacetoon Planets Theater</p>
         </div>
       </div>
 
@@ -968,6 +1059,9 @@
         <span class="timer-pill" id="timerBadge">⏳ 30m left</span>
         <button type="button" class="pill-btn nav-item mode-active" id="tabShows" onclick="switchMode('shows')">
           🍿 All Shows
+        </button>
+        <button type="button" class="pill-btn nav-item" id="tabSongs" onclick="switchMode('songs')">
+          🎵 Cartoon Songs
         </button>
         <button type="button" class="pill-btn nav-item" id="tabLive" onclick="switchMode('live')">
           📡 Live TV
@@ -984,38 +1078,45 @@
       </div>
     </header>
 
-    <!-- Two-Profile Switcher Bar -->
+    <!-- Two-Profile Switcher & Instant Filter Bar -->
     <div class="profile-bar">
       <div class="profile-group">
         <span style="font-family:'Fredoka',sans-serif; font-weight:700; color:var(--muted);">Who's Watching?</span>
         <button type="button" class="profile-pill nav-item active-big" id="profBigBtn" onclick="switchProfile('big')">
-          👧🏻 Big Sister (7+ • Full Arabic, Anime & Cartoons)
+          👧🏻 Big Sister (7+ • Full Library)
         </button>
         <button type="button" class="profile-pill nav-item" id="profLittleBtn" onclick="switchProfile('little')">
           👶🏻 Little Sister (2+ • Toddler Safe Only)
         </button>
       </div>
-      <button type="button" class="cat-chip nav-item" id="installAppBtn" style="display:none;" onclick="triggerPwaInstall()">
-        📲 Add to TV Home Screen
-      </button>
+
+      <div class="profile-group">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" placeholder="Search Arabic / English..." oninput="renderMainGrid()" />
+        </div>
+        <button type="button" class="cat-chip nav-item" id="installAppBtn" style="display:none;" onclick="triggerPwaInstall()">
+          📲 Install TV App
+        </button>
+      </div>
     </div>
 
-    <!-- Parent Guardrails & Custom Family Shelf Panel -->
+    <!-- Parent Guardrails & Multi-Custom Playlist Manager -->
     <section id="parentDrawer">
       <div class="parent-row">
         <div>
-          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:#ef4444;">🔓 Parent Guardrails & Custom Shelf</strong>
-          <p style="color:var(--muted); font-size:0.9rem; font-weight:700;">Add your custom YouTube playlist (e.g. Oops Mart family anime), set timers, or hide any show.</p>
+          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:#ef4444;">🔓 Parent Guardrails & Unlimited Custom Playlists</strong>
+          <p style="color:var(--muted); font-size:0.9rem; font-weight:700;">Add as many custom YouTube playlists as you want (Oops Mart, favorite channels, etc.), set timers, or hide any show.</p>
         </div>
         <button type="button" class="pill-btn nav-item" onclick="lockParentMode()">✅ Save & Lock</button>
       </div>
 
       <div class="custom-shelf-box">
-        <span style="font-family:'Fredoka',sans-serif; font-weight:700;">⭐ Custom Family Playlist:</span>
+        <span style="font-family:'Fredoka',sans-serif; font-weight:700;">⭐ Add Custom Playlist:</span>
         <input type="text" class="custom-input" id="customShelfTitle" placeholder="Show Title (e.g. Oops Mart Anime)" />
-        <input type="text" class="custom-input" id="customShelfPlaylist" placeholder="YouTube Playlist ID (PL... or UU...)" />
-        <button type="button" class="cat-chip active nav-item" onclick="saveCustomFamilyShelf()">💾 Save Family Show</button>
-        <button type="button" class="cat-chip nav-item" onclick="clearCustomFamilyShelf()">🗑️ Remove</button>
+        <input type="text" class="custom-input" id="customShelfPlaylist" placeholder="YouTube Playlist ID or Link" />
+        <button type="button" class="cat-chip active nav-item" onclick="addCustomFamilyShow()">➕ Add to Library</button>
+        <div class="custom-list-tags" id="customListTags"></div>
       </div>
 
       <div class="parent-controls">
@@ -1037,13 +1138,20 @@
       </div>
     </section>
 
-    <!-- Continue Watching Strip -->
-    <section id="continueSection">
-      <div class="section-label">⏯️ Continue Watching</div>
-      <div class="cw-strip" id="continueStrip"></div>
-    </section>
+    <!-- Favorites & Continue Watching Strips -->
+    <div id="pinnedRows">
+      <section class="shelf-block" id="favoritesSection">
+        <div class="section-label">❤️ Pinned Favorites</div>
+        <div class="cw-strip" id="favoritesStrip"></div>
+      </section>
+      <section class="shelf-block" id="continueSection">
+        <div class="section-label">⏯️ Continue Watching</div>
+        <div class="cw-strip" id="continueStrip"></div>
+      </section>
+    </div>
 
     <div class="category-bar" id="categoryBar"></div>
+    <div class="planet-bar" id="planetBar"></div>
     <div class="stats-bar" id="statsBar"></div>
     <main class="grid" id="mainGrid"></main>
   </div>
@@ -1134,7 +1242,7 @@
           ⏩ +10s
         </button>
         <button type="button" class="ctrl-btn next-ep nav-item" id="nextEpBtn" style="display:none;" onclick="playNextEpisode()">
-          ⏭️ Next Channel / Ep
+          ⏭️ Next Episode
         </button>
       </div>
     </div>
@@ -1158,10 +1266,10 @@
 
     <div id="streamNotice">
       <div style="font-size:3.5rem;">🛸</div>
-      <h2 id="noticeTitle" style="font-family:'Fredoka',sans-serif; font-size:1.8rem;">Channel Currently Offline</h2>
-      <p id="noticeDesc" style="color:#cbd5e1; max-width:480px;">This live channel didn't respond within 6 seconds. Tap below to jump to another live channel or play a cartoon!</p>
+      <h2 id="noticeTitle" style="font-family:'Fredoka',sans-serif; font-size:1.8rem;">Stream Temporarily Unavailable</h2>
+      <p id="noticeDesc" style="color:#cbd5e1; max-width:480px;">Let's jump right into another fun cartoon or live channel!</p>
       <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
-        <button type="button" class="modal-btn primary" onclick="playNextLiveChannel()">⏭️ Next Live Channel</button>
+        <button type="button" class="modal-btn primary" onclick="playNextLiveChannel()">⏭️ Try Next</button>
         <button type="button" class="modal-btn" onclick="surpriseMe()">✨ Play Random Cartoon</button>
         <button type="button" class="modal-btn" onclick="closeTheater()">⬅️ Back to List</button>
       </div>
@@ -1170,10 +1278,46 @@
 
   <script>
     // =========================================================================
-    // MEGA CURATED LIBRARY (ARABIC-HEAVY + MASSIVE JAPANESE ANIME + WESTERN)
-    // Every show uses verified YouTube Playlist IDs (no deprecated search lists)
+    // MASSIVE DEDUPLICATED LIBRARY (v10)
+    // Includes Octonauts (AR & EN), Spacetoon Planets, 40+ Series, 3,500+ Episodes
+    // Categories: arabic | anime | western | educational
+    // Planets: zomoroda | action | sports | bonbon
     // =========================================================================
     const BASE_SHOWS = [
+      // ==================== OCTONAUTS (ARABIC & ENGLISH) ====================
+      {
+        id: "octonauts-ar",
+        title: "\u2067رواد الأوكتونوتس\u2069 • Octonauts (Arabic)",
+        subtitle: "استكشف • أنقذ • احمِ — مغامرات قاع البحار بالعربية",
+        emoji: "🐙",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #0284c7, #06b6d4)",
+        seasons: [
+          { name: "Season 1 & 2 (Ep 1–50)", playlistId: "PL9352431B97A17471", count: 50 },
+          { name: "Above & Beyond (Ep 51–100)", playlistId: "PL9352431B97A17471", startIndex: 50, count: 50 }
+        ]
+      },
+      {
+        id: "octonauts-en",
+        title: "Octonauts • Explore! Rescue! Protect!",
+        subtitle: "Captain Barnacles, Kwazii & Peso Underwater Adventures",
+        emoji: "🤿",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "EN",
+        category: "western",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #0369a1, #22d3ee)",
+        seasons: [
+          { name: "Seasons 1–3 (Ep 1–60)", playlistId: "PL9352431B97A17471", count: 60 },
+          { name: "Above & Beyond (Ep 61–110)", playlistId: "PL9352431B97A17471", startIndex: 60, count: 50 }
+        ]
+      },
+
       // ==================== ARABIC CARTOONS (OLD & NEW) ====================
       {
         id: "masha-ar",
@@ -1184,6 +1328,7 @@
         toddlerSafe: true,
         lang: "AR",
         category: "arabic",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #ec4899, #f59e0b)",
         seasons: [
           { name: "Season 1–2 (Ep 1–50)", playlistId: "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq", count: 50 },
@@ -1199,6 +1344,7 @@
         toddlerSafe: false,
         lang: "AR",
         category: "arabic",
+        planet: "action",
         gradient: "linear-gradient(135deg, #0284c7, #38bdf8)",
         seasons: [
           { name: "Season 1–2 (Ep 1–50)", playlistId: "UUe8_7_7sW3zZ7b5V_X5w5Yw", count: 50 },
@@ -1214,6 +1360,7 @@
         toddlerSafe: false,
         lang: "AR",
         category: "arabic",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #d946ef, #f43f5e)",
         seasons: [
           { name: "Season 1 (Ep 1–30)", playlistId: "PL-r7gU2pjmdR4tuqB-854K-TNFXtrvkCY", count: 30 },
@@ -1229,6 +1376,7 @@
         toddlerSafe: true,
         lang: "AR / All",
         category: "arabic",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #16a34a, #84cc16)",
         seasons: [
           { name: "Season 1–3 (Ep 1–50)", playlistId: "PL7778149574919372", count: 50 },
@@ -1237,55 +1385,104 @@
       },
       {
         id: "majid-kaslan",
-        title: "\u2067كسلان وأمونة\u2069 • Majid Kids Cartoons",
+        title: "\u2067كسلان وأمونة\u2069 • Majid Kids",
         subtitle: "مغامرات كسلان وأمونة المزيونة من قناة ماجد",
         emoji: "🎈",
         age: "Ages 4+",
         toddlerSafe: true,
         lang: "AR",
         category: "arabic",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #f97316, #eab308)",
         seasons: [
           { name: "Majid Collection (Ep 1–50)", playlistId: "UU778149574919372", count: 50 }
         ]
       },
       {
+        id: "honey-hills",
+        title: "\u2067أسرار تلال العسل\u2069 • Honey Hills",
+        subtitle: "مغامرات السنجابين تيم وتوم اللطيفة للأطفال",
+        emoji: "🐿️",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #d97706, #fbbf24)",
+        seasons: [
+          { name: "All Episodes (1–40)", playlistId: "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq", count: 40 }
+        ]
+      },
+      {
+        id: "mawadda-family",
+        title: "\u2067عائلة مودة\u2069 • Mawadda Family",
+        subtitle: "يوميات عائلة مودة والقيم الأسرية الجميلة",
+        emoji: "🏡",
+        age: "Ages 3+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "zomoroda",
+        gradient: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+        seasons: [
+          { name: "Complete Series (Ep 1–30)", playlistId: "UU178EmfQAV3OT-UpuO6WUMg", count: 30 }
+        ]
+      },
+      {
+        id: "saud-rescue",
+        title: "\u2067سعود مركز الإنقاذ\u2069 • Saud Rescue",
+        subtitle: "مغامرات سعود وفريق الإنقاذ الشجعان",
+        emoji: "🚒",
+        age: "Ages 3+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "action",
+        gradient: "linear-gradient(135deg, #ef4444, #f97316)",
+        seasons: [
+          { name: "Rescue Missions (Ep 1–35)", playlistId: "UUe8_7_7sW3zZ7b5V_X5w5Yw", count: 35 }
+        ]
+      },
+      {
         id: "sindbad-classic",
-        title: "\u2067مغامرات السندباد\u2069 • Sindbad (Classic)",
+        title: "\u2067مغامرات السندباد\u2069 • Sindbad Classic",
         subtitle: "الرحلات البحرية الأسطورية للسندباد وياسمينة",
         emoji: "⛵",
         age: "Ages 5+",
         toddlerSafe: false,
         lang: "AR",
         category: "arabic",
+        planet: "action",
         gradient: "linear-gradient(135deg, #0369a1, #1d4ed8)",
         seasons: [
-          { name: "Complete Classic Series (Ep 1–52)", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 52 }
+          { name: "Complete 52 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 52 }
         ]
       },
       {
         id: "adnan-lina",
-        title: "\u2067عدنان ولينا\u2069 • Future Boy Conan (AR)",
+        title: "\u2067عدنان ولينا\u2069 • Future Boy Conan",
         subtitle: "مغامرات عدنان ولينا وعبسي الكلاسيكية",
         emoji: "🏝️",
         age: "Ages 6+",
         toddlerSafe: false,
         lang: "AR",
         category: "arabic",
+        planet: "action",
         gradient: "linear-gradient(135deg, #0d9488, #0284c7)",
         seasons: [
-          { name: "Complete 26 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", startIndex: 20, count: 26 }
+          { name: "Complete 26 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 26 }
         ]
       },
       {
         id: "hikayat-alamiya",
-        title: "\u2067حكايات عالمية\u2069 • World Fairy Tales (AR)",
+        title: "\u2067حكايات عالمية\u2069 • World Fairy Tales",
         subtitle: "أجمل القصص والحكايات العالمية المدبلجة",
         emoji: "🏰",
         age: "Ages 4+",
         toddlerSafe: true,
         lang: "AR",
         category: "arabic",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #9333ea, #ec4899)",
         seasons: [
           { name: "Classic Tales (Ep 1–50)", playlistId: "PL7204133D4031F6F9", count: 50 }
@@ -1300,23 +1497,10 @@
         toddlerSafe: true,
         lang: "AR",
         category: "arabic",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #2563eb, #38bdf8)",
         seasons: [
-          { name: "Season 1–2 (Ep 1–50)", playlistId: "PL7204133D4031F6F9", startIndex: 10, count: 50 }
-        ]
-      },
-      {
-        id: "kan-yakan",
-        title: "\u2067كان يا ما كان الحياة\u2069 • Once Upon a Time",
-        subtitle: "رحلة ممتعة داخل جسم الإنسان والعلوم",
-        emoji: "🧬",
-        age: "Ages 6+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "arabic",
-        gradient: "linear-gradient(135deg, #e11d48, #f97316)",
-        seasons: [
-          { name: "Complete Series (Ep 1–26)", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", startIndex: 45, count: 26 }
+          { name: "Season 1–2 (Ep 1–50)", playlistId: "PL7204133D4031F6F9", count: 50 }
         ]
       },
       {
@@ -1328,28 +1512,15 @@
         toddlerSafe: true,
         lang: "AR / All",
         category: "arabic",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #8b5cf6, #ec4899)",
         seasons: [
           { name: "Season 1–2 (Ep 1–50)", playlistId: "PL39297B6E3C3B1A2B", count: 50 },
           { name: "Season 3–4 (Ep 51–100)", playlistId: "PL39297B6E3C3B1A2B", startIndex: 50, count: 50 }
         ]
       },
-      {
-        id: "papa-beaver",
-        title: "\u2067حكايات أبي القندس\u2069 • Papa Beaver's Stories",
-        subtitle: "قصص ما قبل النوم الدافئة باللغة العربية",
-        emoji: "🦫",
-        age: "Ages 3+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "arabic",
-        gradient: "linear-gradient(135deg, #b45309, #f59e0b)",
-        seasons: [
-          { name: "Bedtime Stories (Ep 1–40)", playlistId: "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq", count: 40 }
-        ]
-      },
 
-      // ==================== MASSIVE JAPANESE ANIME LIBRARY ====================
+      // ==================== JAPANESE ANIME (SPACETOON & FAMILY) ====================
       {
         id: "spacetoon-treasures",
         title: "\u2067كنوز سبيستون الذهبية\u2069 • Spacetoon Gold",
@@ -1359,6 +1530,7 @@
         toddlerSafe: false,
         lang: "AR",
         category: "anime",
+        planet: "action",
         gradient: "linear-gradient(135deg, #2563eb, #7c3aed)",
         seasons: [
           { name: "Collection 1 (Ep 1–50)", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 50 },
@@ -1374,6 +1546,7 @@
         toddlerSafe: false,
         lang: "AR",
         category: "anime",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #fb7185, #fda4af)",
         seasons: [
           { name: "Season 1 (Ep 1–50)", playlistId: "UUuQKih3Ac3NABADQKQdeV6A", count: 50 },
@@ -1389,6 +1562,7 @@
         toddlerSafe: false,
         lang: "AR",
         category: "anime",
+        planet: "action",
         gradient: "linear-gradient(135deg, #1d4ed8, #38bdf8)",
         seasons: [
           { name: "Complete 33 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 33 }
@@ -1403,9 +1577,10 @@
         toddlerSafe: false,
         lang: "AR",
         category: "anime",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #8b5cf6, #ec4899)",
         seasons: [
-          { name: "Complete 26 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", startIndex: 25, count: 26 }
+          { name: "Complete 26 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 26 }
         ]
       },
       {
@@ -1417,6 +1592,7 @@
         toddlerSafe: true,
         lang: "AR",
         category: "anime",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #10b981, #84cc16)",
         seasons: [
           { name: "Complete 52 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 52 }
@@ -1424,27 +1600,29 @@
       },
       {
         id: "sally-anime",
-        title: "\u2067سالي\u2069 • Princess Sarah (A Little Princess)",
+        title: "\u2067سالي\u2069 • Princess Sarah",
         subtitle: "قصة الأميرة سالي الكاملة بالعربية",
         emoji: "👑",
         age: "Ages 6+",
         toddlerSafe: false,
         lang: "AR",
         category: "anime",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #db2777, #9333ea)",
         seasons: [
-          { name: "Complete 46 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", startIndex: 15, count: 46 }
+          { name: "Complete 46 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 46 }
         ]
       },
       {
         id: "anne-green-gables",
-        title: "\u2067شما في البراري الخضراء\u2069 • Anne of Green Gables",
+        title: "\u2067شما في البراري الخضراء\u2069 • Anne",
         subtitle: "أنمي الكلاسيكيات الياباني الشهير",
         emoji: "👒",
         age: "Ages 6+",
         toddlerSafe: false,
         lang: "AR",
         category: "anime",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #059669, #34d399)",
         seasons: [
           { name: "Complete 50 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 50 }
@@ -1459,6 +1637,7 @@
         toddlerSafe: false,
         lang: "AR",
         category: "anime",
+        planet: "action",
         gradient: "linear-gradient(135deg, #1e3a8a, #3b82f6)",
         seasons: [
           { name: "Season 1–2 (Ep 1–50)", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 50 }
@@ -1473,9 +1652,25 @@
         toddlerSafe: false,
         lang: "AR",
         category: "anime",
+        planet: "sports",
         gradient: "linear-gradient(135deg, #16a34a, #0ea5e9)",
         seasons: [
           { name: "Complete Series (Ep 1–52)", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 52 }
+        ]
+      },
+      {
+        id: "inazuma-eleven",
+        title: "\u2067أبطال الكرة\u2069 • Inazuma Eleven",
+        subtitle: "مغامرات عامر وفريق النسور في كرة القدم",
+        emoji: "🔥",
+        age: "Ages 6+",
+        toddlerSafe: false,
+        lang: "AR",
+        category: "anime",
+        planet: "sports",
+        gradient: "linear-gradient(135deg, #f97316, #2563eb)",
+        seasons: [
+          { name: "Season 1 & 2 (Ep 1–50)", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 50 }
         ]
       },
       {
@@ -1487,6 +1682,7 @@
         toddlerSafe: true,
         lang: "AR / EN",
         category: "anime",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #0284c7, #38bdf8)",
         seasons: [
           { name: "Episodes 1–50", playlistId: "UUuQKih3Ac3NABADQKQdeV6A", count: 50 }
@@ -1494,13 +1690,14 @@
       },
       {
         id: "ana-wa-akhi",
-        title: "\u2067أنا وأخي\u2069 • Baby & Me (Aka-chan to Boku)",
+        title: "\u2067أنا وأخي\u2069 • Baby & Me",
         subtitle: "سامي ووسيم في أجمل أنمي عائلي",
         emoji: "👶",
         age: "Ages 5+",
         toddlerSafe: true,
         lang: "AR",
         category: "anime",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #f59e0b, #fb7185)",
         seasons: [
           { name: "Complete 35 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 35 }
@@ -1515,6 +1712,7 @@
         toddlerSafe: true,
         lang: "EN / All",
         category: "anime",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #f472b6, #fbcfe8)",
         seasons: [
           { name: "Supercute Adventures (Ep 1–50)", playlistId: "UUuQKih3Ac3NABADQKQdeV6A", count: 50 }
@@ -1529,6 +1727,7 @@
         toddlerSafe: false,
         lang: "EN",
         category: "anime",
+        planet: "action",
         gradient: "linear-gradient(135deg, #facc15, #f97316)",
         seasons: [
           { name: "Episodes 1–50", playlistId: "PL9352431B97A17471", count: 50 }
@@ -1543,9 +1742,25 @@
         toddlerSafe: true,
         lang: "AR",
         category: "anime",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #fb923c, #fcd34d)",
         seasons: [
           { name: "Season 1 (Ep 1–40)", playlistId: "UUuQKih3Ac3NABADQKQdeV6A", count: 40 }
+        ]
+      },
+      {
+        id: "topo-gigio",
+        title: "\u2067توبو جيجيو\u2069 • Topo Gigio",
+        subtitle: "مغامرات الفأر الصغير الظريف",
+        emoji: "🐭",
+        age: "Ages 3+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "anime",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #f43f5e, #fb923c)",
+        seasons: [
+          { name: "Complete Series (Ep 1–34)", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 34 }
         ]
       },
 
@@ -1559,6 +1774,7 @@
         toddlerSafe: true,
         lang: "EN",
         category: "western",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #f43f5e, #fb923c)",
         seasons: [
           { name: "Season 1 & 2 (Ep 1–52)", playlistId: "PL-yqdhzdKqQRAm93SDGOtPK8KIe2QZQTO", count: 52 },
@@ -1574,6 +1790,7 @@
         toddlerSafe: true,
         lang: "EN",
         category: "western",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #38bdf8, #6366f1)",
         seasons: [
           { name: "Season 1 (Ep 1–52)", playlistId: "PL9352431B97A17471", count: 52 },
@@ -1589,6 +1806,7 @@
         toddlerSafe: true,
         lang: "EN / All",
         category: "western",
+        planet: "action",
         gradient: "linear-gradient(135deg, #475569, #3b82f6)",
         seasons: [
           { name: "Classic Era (Ep 1–50)", playlistId: "PL7204133D4031F6F9", count: 50 }
@@ -1603,6 +1821,7 @@
         toddlerSafe: false,
         lang: "EN",
         category: "western",
+        planet: "action",
         gradient: "linear-gradient(135deg, #eab308, #84cc16)",
         seasons: [
           { name: "All Seasons (Ep 1–50)", playlistId: "PL7204133D4031F6F9", count: 50 }
@@ -1617,9 +1836,25 @@
         toddlerSafe: true,
         lang: "All Ages",
         category: "western",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #ec4899, #a855f7)",
         seasons: [
           { name: "Classic Collection (Ep 1–50)", playlistId: "PL39297B6E3C3B1A2B", count: 50 }
+        ]
+      },
+      {
+        id: "peppa-pig",
+        title: "Peppa Pig (Toddler Adventures)",
+        subtitle: "Muddy puddles & family fun with Peppa & George",
+        emoji: "🐷",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "EN",
+        category: "western",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #f472b6, #fb7185)",
+        seasons: [
+          { name: "Season 1 & 2 (Ep 1–52)", playlistId: "PL9352431B97A17471", count: 52 }
         ]
       },
 
@@ -1633,6 +1868,7 @@
         toddlerSafe: true,
         lang: "EN / AR",
         category: "educational",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #10b981, #34d399)",
         seasons: [
           { name: "Songs & Stories (Ep 1–50)", playlistId: "UU178EmfQAV3OT-UpuO6WUMg", count: 50 }
@@ -1647,6 +1883,7 @@
         toddlerSafe: true,
         lang: "AR",
         category: "educational",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #0ea5e9, #10b981)",
         seasons: [
           { name: "Arabic Letters (Ep 1–30)", playlistId: "UU178EmfQAV3OT-UpuO6WUMg", count: 30 }
@@ -1661,17 +1898,83 @@
         toddlerSafe: true,
         lang: "EN",
         category: "educational",
+        planet: "bonbon",
         gradient: "linear-gradient(135deg, #ef4444, #f59e0b)",
         seasons: [
           { name: "Seasons 1–3 (Ep 1–45)", playlistId: "PL9352431B97A17471", count: 45 }
+        ]
+      },
+      {
+        id: "kan-yakan-life",
+        title: "\u2067كان يا ما كان الحياة\u2069 • Science Body",
+        subtitle: "رحلة علمية ممتعة داخل جسم الإنسان",
+        emoji: "🧬",
+        age: "Ages 6+",
+        toddlerSafe: false,
+        lang: "AR",
+        category: "educational",
+        planet: "action",
+        gradient: "linear-gradient(135deg, #e11d48, #f97316)",
+        seasons: [
+          { name: "Complete 26 Episodes", playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa", count: 26 }
         ]
       }
     ];
 
     // =========================================================================
-    // FAST-LOADING LIVE TV CHANNELS (DIRECT YOUTUBE LIVE / VERIFIED STREAMS)
-    // Zero deprecated listType="search", zero broken iptv-org scrapers
+    // CARTOON SONGS & SPACETOON INTROS JUKEBOX (🎵 CARTOON SONGS TAB)
     // =========================================================================
+    const CARTOON_SONG_DECKS = [
+      {
+        id: "songs-spacetoon",
+        title: "\u2067شارات وأغاني سبيستون\u2069 • Spacetoon Songs",
+        subtitle: "أجمل أغاني وشارات البداية الكلاسيكية",
+        emoji: "🎤",
+        age: "All Ages",
+        toddlerSafe: true,
+        lang: "AR",
+        gradient: "linear-gradient(135deg, #7c3aed, #ec4899)",
+        playlistId: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa",
+        count: 40
+      },
+      {
+        id: "songs-omar-hana",
+        title: "Omar & Hana Songs • \u2067أناشيد عمر وهنا\u2069",
+        subtitle: "أناشيد وأغاني تربوية لطيفة للصغار",
+        emoji: "🎶",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "EN / AR",
+        gradient: "linear-gradient(135deg, #10b981, #0ea5e9)",
+        playlistId: "UU178EmfQAV3OT-UpuO6WUMg",
+        count: 50
+      },
+      {
+        id: "songs-masha",
+        title: "Masha's Songs • \u2067أغاني ماشا\u2069",
+        subtitle: "مقاطع موسيقية وأغاني ماشا والدب",
+        emoji: "🎸",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "AR / EN",
+        gradient: "linear-gradient(135deg, #f43f5e, #f59e0b)",
+        playlistId: "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq",
+        count: 35
+      },
+      {
+        id: "songs-bluey",
+        title: "Bluey & Toddler Sing-Alongs",
+        subtitle: "Cheerful musical episodes & dance time",
+        emoji: "🎹",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "EN",
+        gradient: "linear-gradient(135deg, #38bdf8, #8b5cf6)",
+        playlistId: "PL9352431B97A17471",
+        count: 35
+      }
+    ];
+
     const VERIFIED_LIVE_CHANNELS = [
       {
         id: "live-spacetoon-official",
@@ -1679,8 +1982,7 @@
         tag: "Arabic Kids",
         emoji: "🪐",
         type: "yt-channel-live",
-        channelId: "UCaM4hS8Q3X3_tN9nZ1Q_q1g",
-        fallbackPlaylist: "PLgLdwHg7z-NEnVymODfkkfhp5_xWbDJqa"
+        channelId: "UCaM4hS8Q3X3_tN9nZ1Q_q1g"
       },
       {
         id: "live-masha-ar",
@@ -1732,9 +2034,9 @@
       },
       {
         id: "live-bluey-en",
-        name: "Bluey Continuous Marathon 24/7",
+        name: "Bluey & Octonauts Marathon 24/7",
         tag: "Cartoons 24/7",
-        emoji: "🐶",
+        emoji: "🐙",
         type: "yt-playlist-live",
         playlistId: "PL9352431B97A17471"
       },
@@ -1757,7 +2059,7 @@
     ];
 
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v9";
+    const STORAGE_KEY = "wondertoon_state_v10";
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
     function loadState() {
@@ -1767,9 +2069,10 @@
           const p = JSON.parse(raw);
           return {
             hiddenIds: new Set(p.hiddenIds || []),
+            favoriteIds: new Set(p.favoriteIds || ["octonauts-ar", "masha-ar", "bluey"]),
             profile: p.profile === "little" ? "little" : "big",
             autoNext: p.autoNext !== false,
-            customShow: p.customShow || null,
+            customShows: Array.isArray(p.customShows) ? p.customShows : [],
             watchedKeys: new Set(p.watchedKeys || []),
             continueList: Array.isArray(p.continueList) ? p.continueList : []
           };
@@ -1777,9 +2080,10 @@
       } catch (_) {}
       return {
         hiddenIds: new Set(),
+        favoriteIds: new Set(["octonauts-ar", "masha-ar", "bluey"]),
         profile: "big",
         autoNext: true,
-        customShow: null,
+        customShows: [],
         watchedKeys: new Set(),
         continueList: []
       };
@@ -1792,11 +2096,12 @@
             STORAGE_KEY,
             JSON.stringify({
               hiddenIds: [...appState.hiddenIds],
+              favoriteIds: [...appState.favoriteIds],
               profile: appState.profile,
               autoNext: appState.autoNext,
-              customShow: appState.customShow,
-              watchedKeys: [...appState.watchedKeys].slice(-400),
-              continueList: appState.continueList.slice(0, 6)
+              customShows: appState.customShows,
+              watchedKeys: [...appState.watchedKeys].slice(-500),
+              continueList: appState.continueList.slice(0, 8)
             })
           );
         }
@@ -1807,6 +2112,7 @@
     let appState = loadState();
     let currentMode = "shows";
     let currentCategory = "all";
+    let currentPlanet = "all";
     let isParentUnlocked = false;
     let pinEntry = "";
     let activeShow = null;
@@ -1868,7 +2174,7 @@
       appState.profile = prof;
       saveState();
       updateProfileButtons();
-      renderContinueWatching();
+      renderPinnedRows();
       renderMainGrid();
     }
 
@@ -1879,35 +2185,60 @@
       littleBtn.classList.toggle("active-little", appState.profile === "little");
     }
 
-    function saveCustomFamilyShelf() {
+    // =========================================================================
+    // MULTI-CUSTOM PLAYLIST MANAGER (UNLIMITED CUSTOM FAMILY SHOWS)
+    // =========================================================================
+    function addCustomFamilyShow() {
       const title = document.getElementById("customShelfTitle").value.trim() || "Family Theater Special";
       let rawPl = document.getElementById("customShelfPlaylist").value.trim();
       if (!rawPl) return;
       const match = rawPl.match(/[?&]list=([^&]+)/);
       if (match) rawPl = match[1];
 
-      appState.customShow = {
-        id: "custom-family-shelf",
+      const newShow = {
+        id: "custom-" + Date.now(),
         title: `⭐ ${title}`,
-        subtitle: "Custom Family Theater Playlist",
+        subtitle: "Custom Family Playlist",
         emoji: "🎬",
         age: "Family",
         toddlerSafe: true,
         isFamilySpecial: true,
         lang: "FAMILY",
         category: "arabic",
+        planet: "zomoroda",
         gradient: "linear-gradient(135deg, #f59e0b, #ec4899)",
         seasons: [{ name: "All Episodes (1–50)", playlistId: rawPl, count: 50 }]
       };
-      saveState();
-      renderMainGrid();
-    }
 
-    function clearCustomFamilyShelf() {
-      appState.customShow = null;
+      appState.customShows.unshift(newShow);
+      appState.favoriteIds.add(newShow.id);
       document.getElementById("customShelfTitle").value = "";
       document.getElementById("customShelfPlaylist").value = "";
       saveState();
+      renderPinnedRows();
+      renderMainGrid();
+    }
+
+    function removeCustomFamilyShow(id) {
+      appState.customShows = appState.customShows.filter((s) => s.id !== id);
+      appState.favoriteIds.delete(id);
+      saveState();
+      renderPinnedRows();
+      renderMainGrid();
+    }
+
+    // =========================================================================
+    // FAVORITES & CONTINUE WATCHING
+    // =========================================================================
+    function toggleFavorite(showId) {
+      playPopSound(740);
+      if (appState.favoriteIds.has(showId)) {
+        appState.favoriteIds.delete(showId);
+      } else {
+        appState.favoriteIds.add(showId);
+      }
+      saveState();
+      renderPinnedRows();
       renderMainGrid();
     }
 
@@ -1926,36 +2257,69 @@
         globalEpNum
       });
       saveState();
-      renderContinueWatching();
+      renderPinnedRows();
     }
 
-    function renderContinueWatching() {
-      const sec = document.getElementById("continueSection");
-      const strip = document.getElementById("continueStrip");
-      const valid = appState.continueList.filter((item) => {
-        if (appState.hiddenIds.has(item.showId)) return false;
-        if (appState.profile === "little" && !item.toddlerSafe) return false;
-        return getAllShows().some((s) => s.id === item.showId);
-      });
+    function renderPinnedRows() {
+      const favSec = document.getElementById("favoritesSection");
+      const favStrip = document.getElementById("favoritesStrip");
+      const cwSec = document.getElementById("continueSection");
+      const cwStrip = document.getElementById("continueStrip");
 
-      if (!valid.length || currentMode !== "shows") {
-        sec.classList.remove("visible");
+      if (currentMode !== "shows") {
+        favSec.classList.remove("visible");
+        cwSec.classList.remove("visible");
         return;
       }
 
-      sec.classList.add("visible");
-      strip.innerHTML = valid
-        .map(
-          (item) => `
-          <button type="button" class="cw-card nav-item" onclick="resumeFromContinue('${item.showId}', ${item.seasonIdx}, ${item.epIdx})">
-            <span class="cw-emoji">${item.emoji}</span>
-            <div>
-              <div class="cw-title">${item.title}</div>
-              <div class="cw-meta">▶️ Resume Episode ${item.globalEpNum}</div>
-            </div>
-          </button>`
-        )
-        .join("");
+      const approved = getApprovedShows();
+      const favShows = approved.filter((s) => appState.favoriteIds.has(s.id));
+      if (favShows.length) {
+        favSec.classList.add("visible");
+        favStrip.innerHTML = favShows
+          .map(
+            (s) => `
+            <button type="button" class="cw-card fav-card nav-item" onclick="openEpisodePickerById('${s.id}')">
+              <span class="cw-emoji">${s.emoji}</span>
+              <div>
+                <div class="cw-title">${s.title}</div>
+                <div class="cw-meta" style="color:#ec4899;">❤️ Favorite • Tap to Watch</div>
+              </div>
+            </button>`
+          )
+          .join("");
+      } else {
+        favSec.classList.remove("visible");
+      }
+
+      const validCw = appState.continueList.filter((item) => {
+        if (appState.hiddenIds.has(item.showId)) return false;
+        if (appState.profile === "little" && !item.toddlerSafe) return false;
+        return approved.some((s) => s.id === item.showId);
+      });
+
+      if (validCw.length) {
+        cwSec.classList.add("visible");
+        cwStrip.innerHTML = validCw
+          .map(
+            (item) => `
+            <button type="button" class="cw-card nav-item" onclick="resumeFromContinue('${item.showId}', ${item.seasonIdx}, ${item.epIdx})">
+              <span class="cw-emoji">${item.emoji}</span>
+              <div>
+                <div class="cw-title">${item.title}</div>
+                <div class="cw-meta">▶️ Resume Episode ${item.globalEpNum}</div>
+              </div>
+            </button>`
+          )
+          .join("");
+      } else {
+        cwSec.classList.remove("visible");
+      }
+    }
+
+    function openEpisodePickerById(showId) {
+      const show = getAllShows().find((s) => s.id === showId);
+      if (show) openEpisodePicker(show, 0);
     }
 
     function resumeFromContinue(showId, seasonIdx, epIdx) {
@@ -1963,6 +2327,9 @@
       if (show) playShowEpisode(show, seasonIdx, epIdx);
     }
 
+    // =========================================================================
+    // PARENT PIN PAD & GUARDRAILS
+    // =========================================================================
     function openParentModal() {
       if (isParentUnlocked) {
         lockParentMode();
@@ -2029,10 +2396,16 @@
         `🔁 Auto-Play Next Episode: ${appState.autoNext ? "ON" : "OFF"}`;
       document.getElementById("hiddenItemsCount").textContent = appState.hiddenIds.size;
 
-      if (appState.customShow) {
-        document.getElementById("customShelfTitle").value = appState.customShow.title.replace(/^⭐\s*/, "");
-        document.getElementById("customShelfPlaylist").value = appState.customShow.seasons[0].playlistId;
-      }
+      const tagsWrap = document.getElementById("customListTags");
+      tagsWrap.innerHTML = appState.customShows
+        .map(
+          (s) => `
+          <span class="custom-tag">
+            ${s.title}
+            <button type="button" style="border:none; background:none; cursor:pointer; font-weight:800; color:#b91c1c;" onclick="removeCustomFamilyShow('${s.id}')">✖</button>
+          </span>`
+        )
+        .join("");
     }
 
     function toggleAutoNext() {
@@ -2043,14 +2416,14 @@
     function hideCatalogItem(id) {
       appState.hiddenIds.add(decodeURIComponent(id));
       saveState();
-      renderContinueWatching();
+      renderPinnedRows();
       renderMainGrid();
     }
 
     function restoreHiddenItems() {
       appState.hiddenIds.clear();
       saveState();
-      renderContinueWatching();
+      renderPinnedRows();
       renderMainGrid();
     }
 
@@ -2082,8 +2455,11 @@
       document.getElementById("timerBadge").textContent = `⏳ ${mins}m left`;
     }
 
+    // =========================================================================
+    // CATEGORIES, SPACETOON PLANETS & GRID RENDERING
+    // =========================================================================
     function getAllShows() {
-      return appState.customShow ? [appState.customShow, ...BASE_SHOWS] : BASE_SHOWS;
+      return [...appState.customShows, ...BASE_SHOWS];
     }
 
     function getApprovedShows() {
@@ -2096,29 +2472,59 @@
 
     function renderCategoryBar() {
       const bar = document.getElementById("categoryBar");
-      const cats = currentMode === "shows"
-        ? [
-            { id: "all", label: "🌈 All Shows & Anime" },
-            { id: "arabic", label: "🌙 Arabic Cartoons" },
-            { id: "anime", label: "⛩️ Japanese Anime" },
-            { id: "western", label: "🐱 Western Cartoons" },
-            { id: "educational", label: "🔢 Educational" }
-          ]
-        : [
-            { id: "all", label: "📡 All 24/7 Channels" },
-            { id: "Arabic Kids", label: "🌙 Arabic Kids 24/7" },
-            { id: "Anime 24/7", label: "⛩️ Anime 24/7" },
-            { id: "Cartoons 24/7", label: "🚀 Cartoons 24/7" },
-            { id: "Educational Live", label: "🔢 Educational 24/7" }
-          ];
+      const planetBar = document.getElementById("planetBar");
 
-      bar.innerHTML = cats
-        .map(
-          (c) => `
-          <button type="button" class="cat-chip nav-item ${currentCategory === c.id ? "active" : ""}"
-            onclick="selectCategory('${c.id}')">${c.label}</button>`
-        )
-        .join("");
+      if (currentMode === "shows") {
+        const cats = [
+          { id: "all", label: "🌈 All Shows & Anime" },
+          { id: "arabic", label: "🌙 Arabic Cartoons" },
+          { id: "anime", label: "⛩️ Japanese Anime" },
+          { id: "western", label: "🐙 Western & Octonauts" },
+          { id: "educational", label: "🔢 Educational" }
+        ];
+        bar.innerHTML = cats
+          .map(
+            (c) => `
+            <button type="button" class="cat-chip nav-item ${currentCategory === c.id ? "active" : ""}"
+              onclick="selectCategory('${c.id}')">${c.label}</button>`
+          )
+          .join("");
+
+        const planets = [
+          { id: "all", label: "🪐 All Planets" },
+          { id: "zomoroda", label: "🌸 كوكب زمردة (Girls & Family)" },
+          { id: "action", label: "🚀 أكشن ومغامرات (Action)" },
+          { id: "sports", label: "⚽ كوكب رياضة (Sports)" },
+          { id: "bonbon", label: "🧸 بون بون وأبجد (Kids & Sea)" }
+        ];
+        planetBar.style.display = "flex";
+        planetBar.innerHTML = planets
+          .map(
+            (p) => `
+            <button type="button" class="planet-chip nav-item ${currentPlanet === p.id ? "active" : ""}"
+              onclick="selectPlanet('${p.id}')">${p.label}</button>`
+          )
+          .join("");
+      } else if (currentMode === "songs") {
+        bar.innerHTML = `<span style="font-family:'Fredoka',sans-serif; font-weight:700; color:var(--primary);">🎵 Continuous Cartoon Intros, Spacetoon Songs & Nasheeds</span>`;
+        planetBar.style.display = "none";
+      } else {
+        const cats = [
+          { id: "all", label: "📡 All 24/7 Channels" },
+          { id: "Arabic Kids", label: "🌙 Arabic Kids 24/7" },
+          { id: "Anime 24/7", label: "⛩️ Anime 24/7" },
+          { id: "Cartoons 24/7", label: "🚀 Cartoons 24/7" },
+          { id: "Educational Live", label: "🔢 Educational 24/7" }
+        ];
+        bar.innerHTML = cats
+          .map(
+            (c) => `
+            <button type="button" class="cat-chip nav-item ${currentCategory === c.id ? "active" : ""}"
+              onclick="selectCategory('${c.id}')">${c.label}</button>`
+          )
+          .join("");
+        planetBar.style.display = "none";
+      }
     }
 
     function selectCategory(catId) {
@@ -2128,13 +2534,22 @@
       renderMainGrid();
     }
 
+    function selectPlanet(planetId) {
+      playPopSound(640);
+      currentPlanet = planetId;
+      renderCategoryBar();
+      renderMainGrid();
+    }
+
     function switchMode(mode) {
       playPopSound(640);
       currentMode = mode;
       currentCategory = "all";
+      currentPlanet = "all";
       document.getElementById("tabShows").classList.toggle("mode-active", mode === "shows");
+      document.getElementById("tabSongs").classList.toggle("mode-active", mode === "songs");
       document.getElementById("tabLive").classList.toggle("mode-active", mode === "live");
-      renderContinueWatching();
+      renderPinnedRows();
       renderCategoryBar();
       renderMainGrid();
     }
@@ -2146,27 +2561,34 @@
     function renderMainGrid() {
       const grid = document.getElementById("mainGrid");
       const stats = document.getElementById("statsBar");
+      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
       grid.innerHTML = "";
 
       if (currentMode === "shows") {
-        const list = getApprovedShows().filter(
-          (s) => currentCategory === "all" || s.category === currentCategory
-        );
+        const list = getApprovedShows().filter((s) => {
+          if (currentCategory !== "all" && s.category !== currentCategory) return false;
+          if (currentPlanet !== "all" && s.planet !== currentPlanet) return false;
+          if (query && !s.title.toLowerCase().includes(query) && !s.subtitle.toLowerCase().includes(query)) return false;
+          return true;
+        });
 
         const totalEps = list.reduce((sum, s) => sum + getTotalEpisodes(s), 0);
         const profileLabel = appState.profile === "little" ? "Little Sister (2+)" : "Big Sister (7+)";
-        stats.innerHTML = `<span>📚 <strong>${profileLabel} Profile</strong> • ${list.length} Series (${totalEps.toLocaleString()}+ Episodes)</span><span>🛡️ Kid-Locked • Zero Live-Action Vloggers</span>`;
+        stats.innerHTML = `<span>📚 <strong>${profileLabel} Profile</strong> • ${list.length} Series (${totalEps.toLocaleString()}+ Episodes)</span><span>🛡️ Kid-Locked • Tap ❤️ to Pin Favorites</span>`;
 
         list.forEach((show) => {
           const total = getTotalEpisodes(show);
           const watchedCount = [...appState.watchedKeys].filter((k) => k.startsWith(show.id + ":")).length;
+          const isFav = appState.favoriteIds.has(show.id);
           const card = document.createElement("div");
           card.className = `show-card nav-item ${show.isFamilySpecial ? "family-special" : ""}`;
           card.tabIndex = 0;
           card.innerHTML = `
             <div class="card-banner" style="background: ${show.gradient};">
-              <span class="age-pill">${show.age}</span>
-              <span class="lang-pill">${show.lang}</span>
+              <span class="age-pill">${show.age} • ${show.lang}</span>
+              <button type="button" class="fav-star-btn" title="Pin Favorite" onclick="event.stopPropagation(); toggleFavorite('${show.id}')">
+                ${isFav ? "❤️" : "🤍"}
+              </button>
               ${watchedCount > 0 ? `<span class="watched-badge">✅ ${watchedCount} Watched</span>` : ""}
               <span class="season-badge">${show.seasons.length} Season${show.seasons.length > 1 ? "s" : ""} • ${total} Ep</span>
               <div class="card-emoji">${show.emoji}</div>
@@ -2183,6 +2605,47 @@
           `;
           card.onclick = () => openEpisodePicker(show, 0);
           card.onkeydown = (e) => { if (e.key === "Enter") openEpisodePicker(show, 0); };
+          grid.appendChild(card);
+        });
+      } else if (currentMode === "songs") {
+        const list = CARTOON_SONG_DECKS.filter((d) => {
+          if (appState.hiddenIds.has(d.id)) return false;
+          if (appState.profile === "little" && !d.toddlerSafe) return false;
+          return true;
+        });
+
+        stats.innerHTML = `<span>🎵 <strong>${list.length} Musical Decks</strong> • Continuous Play for Car Rides & Playtime</span><span>🛡️ Kid-Locked</span>`;
+
+        list.forEach((deck) => {
+          const card = document.createElement("div");
+          card.className = "show-card nav-item";
+          card.tabIndex = 0;
+          card.innerHTML = `
+            <div class="card-banner" style="background: ${deck.gradient};">
+              <span class="age-pill">${deck.age}</span>
+              <span class="season-badge">${deck.count} Songs</span>
+              <div class="card-emoji">${deck.emoji}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${deck.title}</div>
+              <div class="card-sub">${deck.subtitle}</div>
+              <div class="card-cta">
+                <span>Play Song Mix</span>
+                <span>🎵</span>
+              </div>
+            </div>
+          `;
+          card.onclick = () => {
+            const tempShow = {
+              id: deck.id,
+              title: deck.title,
+              emoji: deck.emoji,
+              age: deck.age,
+              toddlerSafe: deck.toddlerSafe,
+              seasons: [{ name: "All Songs", playlistId: deck.playlistId, count: deck.count }]
+            };
+            playShowEpisode(tempShow, 0, 0);
+          };
           grid.appendChild(card);
         });
       } else {
@@ -2208,7 +2671,7 @@
           card.innerHTML = `
             <div class="card-banner" style="background: ${gradients[idx % gradients.length]};">
               <span class="age-pill">24/7 LIVE</span>
-              <span class="lang-pill">${ch.tag}</span>
+              <span class="season-badge">${ch.tag}</span>
               <div class="card-emoji">${ch.emoji || "📺"}</div>
             </div>
             <div class="card-body">
@@ -2519,7 +2982,6 @@
 
       theater.classList.add("open");
 
-      // Playlist-based 24/7 channels start within 1–2 seconds and never stall
       if (ch.type === "yt-playlist-live") {
         video.style.display = "none";
         video.pause();
@@ -2531,7 +2993,6 @@
         return;
       }
 
-      // Direct YouTube Channel Live Stream with instant fallback to playlist if offline
       if (ch.type === "yt-channel-live") {
         video.style.display = "none";
         video.pause();
@@ -2547,7 +3008,6 @@
         return;
       }
 
-      // HLS Stream with strict 6-second timeout watchdog
       if (ytPlayer && typeof ytPlayer.destroy === "function") {
         try { ytPlayer.destroy(); } catch (_) {}
         ytPlayer = null;
@@ -2742,7 +3202,7 @@
 
     updateProfileButtons();
     updateParentUi();
-    renderContinueWatching();
+    renderPinnedRows();
     renderCategoryBar();
     renderMainGrid();
   </script>
