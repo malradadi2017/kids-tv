@@ -5,11 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="light only" />
-  <title>WonderToon TV — Mega Kids, Anime & Cartoon Theater</title>
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <title>WonderToon TV v6 — Ultimate Family Theater & Intercom</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
     :root {
@@ -61,7 +66,7 @@
       background: var(--bg-grad);
       color: var(--text);
       font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-      padding: 24px 38px 60px;
+      padding: 22px 36px 64px;
       position: relative;
       overflow-x: hidden;
       transition: background 0.35s ease, color 0.35s ease;
@@ -91,8 +96,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 20px;
+      gap: 14px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
 
@@ -103,14 +108,14 @@
     }
 
     .logo-badge {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 18px;
       background: linear-gradient(135deg, #f97316, #ec4899);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       box-shadow: 0 8px 18px rgba(236, 72, 153, 0.35);
       animation: floatBob 3.2s ease-in-out infinite;
     }
@@ -122,13 +127,13 @@
 
     .brand h1 {
       font-family: 'Fredoka', cursive, sans-serif;
-      font-size: 2.05rem;
+      font-size: 2rem;
       font-weight: 700;
       letter-spacing: -0.3px;
     }
 
     .brand p {
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       color: var(--muted);
       font-weight: 700;
     }
@@ -142,9 +147,9 @@
 
     .pill-btn {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 600;
-      padding: 12px 20px;
+      padding: 11px 18px;
       border-radius: 999px;
       border: 3px solid var(--border);
       background: var(--surface);
@@ -152,7 +157,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       box-shadow: var(--shadow);
       transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.14s ease, box-shadow 0.14s ease;
     }
@@ -169,18 +174,73 @@
       color: #ffffff;
     }
 
+    .pill-btn.call-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
     .pill-btn.parent-open {
       background: #ef4444;
       border-color: #ef4444;
       color: #ffffff;
     }
 
-    .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus, .ctrl-btn:focus, .pin-key:focus, .season-pill:focus {
+    .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus, .ctrl-btn:focus, .pin-key:focus, .season-pill:focus, .profile-pill:focus, .cw-card:focus {
       outline: none;
       border-color: var(--focus-ring) !important;
       box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.25) !important;
       transform: scale(1.05) translateY(-2px);
       z-index: 20;
+    }
+
+    /* Two-Profile Switcher Bar */
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: 22px;
+      padding: 12px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+
+    .profile-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .profile-pill {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-pill.active-big {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .profile-pill.active-little {
+      background: linear-gradient(135deg, #ec4899, #f97316);
+      border-color: transparent;
+      color: #ffffff;
     }
 
     /* Parent Control Drawer */
@@ -212,13 +272,38 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .custom-shelf-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--surface-alt);
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 2px dashed var(--border);
+    }
+
+    .custom-input {
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-width: 220px;
+      user-select: text;
     }
 
     .timer-pill {
       background: #fef3c7;
       color: #92400e;
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       padding: 6px 14px;
       border-radius: 999px;
@@ -232,19 +317,77 @@
       gap: 6px;
     }
 
+    /* Continue Watching Strip */
+    #continueSection {
+      display: none;
+      margin-bottom: 22px;
+    }
+
+    #continueSection.visible {
+      display: block;
+    }
+
+    .section-label {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cw-strip {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .cw-card {
+      min-width: 250px;
+      background: var(--surface);
+      border: 3px solid var(--primary);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      text-align: left;
+    }
+
+    .cw-emoji {
+      font-size: 2.3rem;
+    }
+
+    .cw-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      unicode-bidi: isolate;
+    }
+
+    .cw-meta {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
     .category-bar {
       display: flex;
       gap: 10px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     .cat-chip {
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 600;
-      padding: 10px 16px;
+      padding: 9px 16px;
       border-radius: 16px;
       border: 2px solid var(--border);
       background: var(--surface);
@@ -266,10 +409,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       font-weight: 800;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       flex-wrap: wrap;
       gap: 8px;
     }
@@ -293,8 +436,13 @@
       transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
+    .show-card.family-special {
+      border-color: #f59e0b;
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.25);
+    }
+
     .card-banner {
-      height: 148px;
+      height: 146px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -353,6 +501,19 @@
       border-radius: 999px;
     }
 
+    .watched-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      background: #10b981;
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
     .card-body {
       padding: 15px 18px 18px;
       display: flex;
@@ -363,14 +524,14 @@
 
     .card-title {
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.22rem;
+      font-size: 1.2rem;
       font-weight: 700;
       line-height: 1.3;
       unicode-bidi: isolate;
     }
 
     .card-sub {
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       color: var(--muted);
       font-weight: 700;
       unicode-bidi: isolate;
@@ -510,6 +671,11 @@
       transition: transform 0.12s ease;
     }
 
+    .ep-btn.watched {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.08);
+    }
+
     .ep-num {
       font-size: 1.15rem;
       font-weight: 700;
@@ -529,7 +695,7 @@
       border-radius: 28px;
       padding: 28px;
       width: 100%;
-      max-width: 390px;
+      max-width: 410px;
       text-align: center;
       box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
     }
@@ -561,9 +727,51 @@
       cursor: pointer;
     }
 
-    /* =====================================================================
-       KID-LOCKED FULLSCREEN THEATER WITH GLASS SHIELD & WATERMARK CROP-OUT
-       ===================================================================== */
+    /* WebRTC Living Room Intercom Modal */
+    .intercom-card {
+      background: var(--surface);
+      border: 3px solid #10b981;
+      border-radius: 28px;
+      padding: 24px;
+      width: 100%;
+      max-width: 760px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .video-stage {
+      position: relative;
+      background: #0f172a;
+      border-radius: 20px;
+      height: 340px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+    }
+
+    #remoteVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #localVideo {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      width: 140px;
+      height: 105px;
+      border-radius: 14px;
+      border: 2px solid #ffffff;
+      object-fit: cover;
+      background: #1e293b;
+    }
+
+    /* Kid-Locked Fullscreen Theater */
     #theaterOverlay {
       display: none;
       position: fixed;
@@ -578,7 +786,6 @@
       display: flex;
     }
 
-    /* Crop-zoom slightly so YouTube's bottom-right watermark & top title sit outside viewport */
     #ytPlayerWrap {
       position: relative;
       width: 100%;
@@ -785,23 +992,26 @@
         <div class="logo-badge">🎬</div>
         <div>
           <h1>WonderToon TV</h1>
-          <p>Mega Kid-Locked Library • Cartoons, Japanese Anime & Arabic Shows</p>
+          <p>Kid-Locked Theater • Two Profiles • Family Shelf & Intercom</p>
         </div>
       </div>
 
       <div class="top-actions">
         <span class="timer-pill" id="timerBadge">⏳ 30m left</span>
         <button type="button" class="pill-btn nav-item mode-active" id="tabShows" onclick="switchMode('shows')">
-          🍿 All Shows & Seasons
+          🍿 All Shows
         </button>
         <button type="button" class="pill-btn nav-item" id="tabLive" onclick="switchMode('live')">
-          📡 24/7 Live Channels
+          📡 Live TV
         </button>
         <button type="button" class="pill-btn surprise-btn nav-item" onclick="surpriseMe()">
           ✨ Surprise Me!
         </button>
+        <button type="button" class="pill-btn call-btn nav-item" onclick="openIntercomModal()">
+          📞 Call Mom / Dad
+        </button>
         <button type="button" class="pill-btn nav-item" id="themeBtn" onclick="toggleTheme()">
-          🌙 Night Mode
+          🌙 Night
         </button>
         <button type="button" class="pill-btn nav-item" id="parentBtn" onclick="openParentModal()">
           🔒 Parent
@@ -809,20 +1019,41 @@
       </div>
     </header>
 
-    <!-- Parent Guardrails Panel -->
+    <!-- Two-Profile Switcher Bar -->
+    <div class="profile-bar">
+      <div class="profile-group">
+        <span style="font-family:'Fredoka',sans-serif; font-weight:700; color:var(--muted);">Who's Watching?</span>
+        <button type="button" class="profile-pill nav-item active-big" id="profBigBtn" onclick="switchProfile('big')">
+          👧🏻 Big Sister (7+ • All Cartoons & Anime)
+        </button>
+        <button type="button" class="profile-pill nav-item" id="profLittleBtn" onclick="switchProfile('little')">
+          👶🏻 Little Sister (2+ • Toddler Safe Only)
+        </button>
+      </div>
+      <button type="button" class="cat-chip nav-item" id="installAppBtn" style="display:none;" onclick="triggerPwaInstall()">
+        📲 Add to TV Home Screen
+      </button>
+    </div>
+
+    <!-- Parent Guardrails & Custom Family Shelf Panel -->
     <section id="parentDrawer">
       <div class="parent-row">
         <div>
-          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:#ef4444;">🔓 Parent Guardrails Active</strong>
-          <p style="color:var(--muted); font-size:0.9rem; font-weight:700;">Hide any show/channel, enable Toddler Mode (Ages 2+ Only), or set a screen-time timer.</p>
+          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:#ef4444;">🔓 Parent Guardrails & Family Shelf</strong>
+          <p style="color:var(--muted); font-size:0.9rem; font-weight:700;">Add your custom YouTube playlist (e.g. Oops Mart family anime), set timers, or hide any show.</p>
         </div>
         <button type="button" class="pill-btn nav-item" onclick="lockParentMode()">✅ Save & Lock</button>
       </div>
 
+      <div class="custom-shelf-box">
+        <span style="font-family:'Fredoka',sans-serif; font-weight:700;">⭐ Custom Family Playlist:</span>
+        <input type="text" class="custom-input" id="customShelfTitle" placeholder="Show Title (e.g. Oops Mart Anime)" />
+        <input type="text" class="custom-input" id="customShelfPlaylist" placeholder="YouTube Playlist ID (PL... or UU...)" />
+        <button type="button" class="cat-chip active nav-item" onclick="saveCustomFamilyShelf()">💾 Save Family Show</button>
+        <button type="button" class="cat-chip nav-item" onclick="clearCustomFamilyShelf()">🗑️ Remove</button>
+      </div>
+
       <div class="parent-controls">
-        <button type="button" class="cat-chip nav-item" id="ageLockBtn" onclick="toggleAgeLock()">
-          👶 Toddler Mode (Ages 2+ Only): OFF
-        </button>
         <button type="button" class="cat-chip nav-item" id="autoNextBtn" onclick="toggleAutoNext()">
           🔁 Auto-Play Next Episode: ON
         </button>
@@ -836,9 +1067,15 @@
           🚫 Clear Timer
         </button>
         <button type="button" class="cat-chip nav-item" onclick="restoreHiddenItems()">
-          ♻️ Restore All Hidden (<span id="hiddenItemsCount">0</span>)
+          ♻️ Restore Hidden (<span id="hiddenItemsCount">0</span>)
         </button>
       </div>
+    </section>
+
+    <!-- Continue Watching Strip -->
+    <section id="continueSection">
+      <div class="section-label">⏯️ Continue Watching</div>
+      <div class="cw-strip" id="continueStrip"></div>
     </section>
 
     <div class="category-bar" id="categoryBar"></div>
@@ -863,6 +1100,39 @@
       </div>
       <div class="season-bar" id="seasonBar"></div>
       <div class="episode-grid" id="episodeGrid"></div>
+    </div>
+  </div>
+
+  <!-- WebRTC Living Room Intercom Modal -->
+  <div class="overlay-modal" id="intercomModal">
+    <div class="intercom-card">
+      <div class="parent-row">
+        <div>
+          <h2 style="font-family:'Fredoka',sans-serif; font-size:1.55rem;">📞 Living Room Intercom (TV ↔ Phone)</h2>
+          <p style="color:var(--muted); font-size:0.88rem; font-weight:700;">Share this TV Room Code with Mom or Dad's phone browser to start a direct peer-to-peer video call.</p>
+        </div>
+        <button type="button" class="pill-btn nav-item" onclick="closeIntercomModal()">✖️ Close</button>
+      </div>
+
+      <div class="custom-shelf-box" style="justify-content:space-between;">
+        <div>
+          <span style="font-size:0.85rem; color:var(--muted); font-weight:800;">THIS DEVICE ROOM CODE:</span>
+          <div id="myRoomCode" style="font-family:'Fredoka',sans-serif; font-size:1.45rem; color:var(--primary);">Connecting...</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" class="custom-input" id="targetRoomInput" placeholder="Enter TV Code to Call" style="min-width:180px;" />
+          <button type="button" class="pill-btn call-btn nav-item" onclick="startPeerCall()">📹 Start Video Call</button>
+          <button type="button" class="pill-btn parent-open nav-item" onclick="endPeerCall()">📵 Hang Up</button>
+        </div>
+      </div>
+
+      <div class="video-stage">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <video id="localVideo" autoplay playsinline muted></video>
+        <div id="callStatusText" style="position:absolute; font-family:'Fredoka',sans-serif; font-size:1.15rem; pointer-events:none;">
+          Ready — Open this same page on phone & enter the TV code above
+        </div>
+      </div>
     </div>
   </div>
 
@@ -966,9 +1236,8 @@
   <script>
     // =========================================================================
     // MEGA CURATED LIBRARY (ALL SEASONS • ZERO LIVE-ACTION KID VLOGGERS)
-    // Categories: arabic | western | anime | educational
     // =========================================================================
-    const ON_DEMAND_SHOWS = [
+    const BASE_SHOWS = [
       // ---------------- ARABIC CARTOONS ----------------
       {
         id: "masha-ar",
@@ -983,7 +1252,7 @@
         seasons: [
           { name: "Season 1–2 (Episodes 1–50)", playlistId: "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq", count: 50 },
           { name: "Season 3–4 (Episodes 51–100)", playlistId: "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq", startIndex: 50, count: 50 },
-          { name: "All Songs & Specials", playlistId: "UU42_2_7_6_5_4_3_2_1_0_AR", searchQuery: "ماشا والدب حلقات كاملة", count: 50 }
+          { name: "All Songs & Specials", searchQuery: "ماشا والدب حلقات كاملة", count: 50 }
         ]
       },
       {
@@ -1088,8 +1357,8 @@
         category: "western",
         gradient: "linear-gradient(135deg, #475569, #3b82f6)",
         seasons: [
-          { name: "Classic Era 1 (Ep 1–50)", playlistId: "PLJ8_7_7sW3zZ7b5V_X5w5Yw", searchQuery: "Tom and Jerry full episodes official WB Kids", count: 50 },
-          { name: "Classic Era 2 (Ep 51–100)", playlistId: "PLJ8_7_7sW3zZ7b5V_X5w5Yw", searchQuery: "Tom and Jerry classic cartoon compilation", startIndex: 50, count: 50 }
+          { name: "Classic Era 1 (Ep 1–50)", searchQuery: "Tom and Jerry full episodes official WB Kids", count: 50 },
+          { name: "Classic Era 2 (Ep 51–100)", searchQuery: "Tom and Jerry classic cartoon compilation", startIndex: 50, count: 50 }
         ]
       },
       {
@@ -1209,7 +1478,7 @@
         ]
       },
 
-      // ---------------- JAPANESE ANIME (FAMILY & SPACETOON CLASSICS) ----------------
+      // ---------------- JAPANESE ANIME ----------------
       {
         id: "spacetoon-classics",
         title: "\u2067كنوز سبيستون\u2069 • Spacetoon Anime",
@@ -1327,7 +1596,7 @@
         ]
       },
 
-      // ---------------- EDUCATIONAL CARTOONS (ANIMATED ONLY) ----------------
+      // ---------------- EDUCATIONAL CARTOONS ----------------
       {
         id: "omar-hana",
         title: "Omar & Hana (All Seasons)",
@@ -1388,9 +1657,6 @@
       }
     ];
 
-    // =========================================================================
-    // 24/7 LIVE TV CHANNELS (WORKING HLS + RELIABLE 24/7 YOUTUBE LIVE STREAMS)
-    // =========================================================================
     const VERIFIED_LIVE_CHANNELS = [
       { id: "live-spacetoon-yt", name: "Spacetoon 24/7 Live", tag: "Arabic Kids", emoji: "🪐", type: "yt-live", query: "سبيستون بث مباشر Spacetoon live" },
       { id: "live-mbc3-yt", name: "MBC3 Cartoons Live", tag: "Arabic Kids", emoji: "🎈", type: "yt-live", query: "MBC3 بث مباشر كرتون" },
@@ -1409,38 +1675,49 @@
       "https://iptv-org.github.io/iptv/categories/kids.m3u"
     ];
 
-    // Strict blocklist against live-action kid vloggers / unboxing channels
     const BLOCKED_VLOGGER_REGEX = /vlad|niki|nastya|shafa|diana|roma|ryan|blippi|cocomelon|unboxing|toy review|family vlog/i;
-
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_guardrails_v5";
+    const STORAGE_KEY = "wondertoon_state_v6";
 
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
-    function loadGuardrails() {
+    function loadState() {
       try {
         const raw = window.localStorage ? localStorage.getItem(STORAGE_KEY) : null;
         if (raw) {
-          const parsed = JSON.parse(raw);
+          const p = JSON.parse(raw);
           return {
-            hiddenIds: new Set(parsed.hiddenIds || []),
-            toddlerOnly: Boolean(parsed.toddlerOnly),
-            autoNext: parsed.autoNext !== false
+            hiddenIds: new Set(p.hiddenIds || []),
+            profile: p.profile === "little" ? "little" : "big",
+            autoNext: p.autoNext !== false,
+            customShow: p.customShow || null,
+            watchedKeys: new Set(p.watchedKeys || []),
+            continueList: Array.isArray(p.continueList) ? p.continueList : []
           };
         }
       } catch (_) {}
-      return { hiddenIds: new Set(), toddlerOnly: false, autoNext: true };
+      return {
+        hiddenIds: new Set(),
+        profile: "big",
+        autoNext: true,
+        customShow: null,
+        watchedKeys: new Set(),
+        continueList: []
+      };
     }
 
-    function saveGuardrails() {
+    function saveState() {
       try {
         if (window.localStorage) {
           localStorage.setItem(
             STORAGE_KEY,
             JSON.stringify({
-              hiddenIds: [...guardrails.hiddenIds],
-              toddlerOnly: guardrails.toddlerOnly,
-              autoNext: guardrails.autoNext
+              hiddenIds: [...appState.hiddenIds],
+              profile: appState.profile,
+              autoNext: appState.autoNext,
+              customShow: appState.customShow,
+              watchedKeys: [...appState.watchedKeys].slice(-400),
+              continueList: appState.continueList.slice(0, 6)
             })
           );
         }
@@ -1448,7 +1725,7 @@
       updateParentUi();
     }
 
-    let guardrails = loadGuardrails();
+    let appState = loadState();
     let currentMode = "shows";
     let currentCategory = "all";
     let liveChannels = [...VERIFIED_LIVE_CHANNELS];
@@ -1464,10 +1741,31 @@
     let screenTimerEnd = null;
     let screenTimerInterval = null;
     let audioCtx = null;
+    let deferredInstallPrompt = null;
+
+    // PeerJS WebRTC Intercom State
+    let peerInstance = null;
+    let localStream = null;
+    let activeCall = null;
 
     window.onYouTubeIframeAPIReady = function () {
       ytApiReady = true;
     };
+
+    // PWA Install Prompt Capture for TV / Mobile Home Screen
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installAppBtn").style.display = "inline-flex";
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installAppBtn").style.display = "none";
+    }
 
     function playPopSound(freq = 520, duration = 0.06) {
       try {
@@ -1535,6 +1833,116 @@
     }
 
     // =========================================================================
+    // TWO-PROFILE SWITCHER (BIG SISTER 7+ vs LITTLE SISTER 2+)
+    // =========================================================================
+    function switchProfile(prof) {
+      playPopSound(660);
+      appState.profile = prof;
+      saveState();
+      updateProfileButtons();
+      renderContinueWatching();
+      renderMainGrid();
+    }
+
+    function updateProfileButtons() {
+      const bigBtn = document.getElementById("profBigBtn");
+      const littleBtn = document.getElementById("profLittleBtn");
+      bigBtn.classList.toggle("active-big", appState.profile === "big");
+      littleBtn.classList.toggle("active-little", appState.profile === "little");
+    }
+
+    // =========================================================================
+    // CUSTOM FAMILY PLAYLIST SHELF (PARENT EDITABLE)
+    // =========================================================================
+    function saveCustomFamilyShelf() {
+      const title = document.getElementById("customShelfTitle").value.trim() || "Family Theater Special";
+      let rawPl = document.getElementById("customShelfPlaylist").value.trim();
+      if (!rawPl) return;
+      // Extract list= if user pasted full YouTube URL
+      const match = rawPl.match(/[?&]list=([^&]+)/);
+      if (match) rawPl = match[1];
+
+      appState.customShow = {
+        id: "custom-family-shelf",
+        title: `⭐ ${title}`,
+        subtitle: "Custom Family Theater Playlist",
+        emoji: "🎬",
+        age: "Family",
+        toddlerSafe: true,
+        isFamilySpecial: true,
+        lang: "FAMILY",
+        category: "arabic",
+        gradient: "linear-gradient(135deg, #f59e0b, #ec4899)",
+        seasons: [{ name: "All Episodes (1–50)", playlistId: rawPl, count: 50 }]
+      };
+      saveState();
+      renderMainGrid();
+    }
+
+    function clearCustomFamilyShelf() {
+      appState.customShow = null;
+      document.getElementById("customShelfTitle").value = "";
+      document.getElementById("customShelfPlaylist").value = "";
+      saveState();
+      renderMainGrid();
+    }
+
+    // =========================================================================
+    // CONTINUE WATCHING & WATCHED CHECKMARKS
+    // =========================================================================
+    function recordWatchedProgress(show, seasonIdx, epIdx, globalEpNum) {
+      const key = `${show.id}:${seasonIdx}:${epIdx}`;
+      appState.watchedKeys.add(key);
+
+      appState.continueList = appState.continueList.filter((item) => item.showId !== show.id);
+      appState.continueList.unshift({
+        showId: show.id,
+        title: show.title,
+        emoji: show.emoji,
+        toddlerSafe: show.toddlerSafe,
+        seasonIdx,
+        epIdx,
+        globalEpNum
+      });
+      saveState();
+      renderContinueWatching();
+    }
+
+    function renderContinueWatching() {
+      const sec = document.getElementById("continueSection");
+      const strip = document.getElementById("continueStrip");
+      const valid = appState.continueList.filter((item) => {
+        if (appState.hiddenIds.has(item.showId)) return false;
+        if (appState.profile === "little" && !item.toddlerSafe) return false;
+        return getAllShows().some((s) => s.id === item.showId);
+      });
+
+      if (!valid.length || currentMode !== "shows") {
+        sec.classList.remove("visible");
+        return;
+      }
+
+      sec.classList.add("visible");
+      strip.innerHTML = valid
+        .map(
+          (item) => `
+          <button type="button" class="cw-card nav-item" onclick="resumeFromContinue('${item.showId}', ${item.seasonIdx}, ${item.epIdx})">
+            <span class="cw-emoji">${item.emoji}</span>
+            <div>
+              <div class="cw-title">${item.title}</div>
+              <div class="cw-meta">▶️ Resume Episode ${item.globalEpNum}</div>
+            </div>
+          </button>`
+        )
+        .join("");
+    }
+
+    function resumeFromContinue(showId, seasonIdx, epIdx) {
+      const show = getAllShows().find((s) => s.id === showId);
+      if (show) playShowEpisode(show, seasonIdx, epIdx);
+    }
+
+    // =========================================================================
     // PARENT PIN PAD & GUARDRAILS
     // =========================================================================
     function openParentModal() {
@@ -1568,7 +1976,7 @@
           isParentUnlocked = true;
           document.body.classList.add("parent-unlocked");
           document.getElementById("parentDrawer").classList.add("open");
-          document.getElementById("parentBtn").textContent = "🔓 Lock Parent";
+          document.getElementById("parentBtn").textContent = "🔓 Lock";
           document.getElementById("parentBtn").classList.add("parent-open");
           updateParentUi();
         } else {
@@ -1599,33 +2007,31 @@
     }
 
     function updateParentUi() {
-      document.getElementById("ageLockBtn").textContent =
-        `👶 Toddler Mode (Ages 2+ Only): ${guardrails.toddlerOnly ? "ON" : "OFF"}`;
       document.getElementById("autoNextBtn").textContent =
-        `🔁 Auto-Play Next Episode: ${guardrails.autoNext ? "ON" : "OFF"}`;
-      document.getElementById("hiddenItemsCount").textContent = guardrails.hiddenIds.size;
-    }
-
-    function toggleAgeLock() {
-      guardrails.toddlerOnly = !guardrails.toddlerOnly;
-      saveGuardrails();
-      renderMainGrid();
+        `🔁 Auto-Play Next Episode: ${appState.autoNext ? "ON" : "OFF"}`;
+      document.getElementById("hiddenItemsCount").textContent = appState.hiddenIds.size;
+      if (appState.customShow) {
+        document.getElementById("customShelfTitle").value = appState.customShow.title.replace(/^⭐\s*/, "");
+        document.getElementById("customShelfPlaylist").value = appState.customShow.seasons[0].playlistId;
+      }
     }
 
     function toggleAutoNext() {
-      guardrails.autoNext = !guardrails.autoNext;
-      saveGuardrails();
+      appState.autoNext = !appState.autoNext;
+      saveState();
     }
 
     function hideCatalogItem(id) {
-      guardrails.hiddenIds.add(decodeURIComponent(id));
-      saveGuardrails();
+      appState.hiddenIds.add(decodeURIComponent(id));
+      saveState();
+      renderContinueWatching();
       renderMainGrid();
     }
 
     function restoreHiddenItems() {
-      guardrails.hiddenIds.clear();
-      saveGuardrails();
+      appState.hiddenIds.clear();
+      saveState();
+      renderContinueWatching();
       renderMainGrid();
     }
 
@@ -1658,8 +2064,99 @@
     }
 
     // =========================================================================
+    // WEBRTC LIVING ROOM INTERCOM (TV ↔ PHONE VIDEO CALLING)
+    // =========================================================================
+    function initPeerIntercom() {
+      if (peerInstance || !window.Peer) return;
+      const shortCode = "TV-" + Math.floor(1000 + Math.random() * 9000);
+      peerInstance = new Peer(shortCode);
+
+      peerInstance.on("open", (id) => {
+        document.getElementById("myRoomCode").textContent = id;
+      });
+
+      peerInstance.on("call", async (incomingCall) => {
+        document.getElementById("intercomModal").classList.add("open");
+        document.getElementById("callStatusText").textContent = "📞 Incoming Family Call — Connecting...";
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          document.getElementById("localVideo").srcObject = localStream;
+          incomingCall.answer(localStream);
+          attachCallEvents(incomingCall);
+        } catch (err) {
+          document.getElementById("callStatusText").textContent = "⚠️ Camera/Mic permission needed on this device.";
+        }
+      });
+
+      peerInstance.on("error", () => {
+        document.getElementById("myRoomCode").textContent = "Offline (Check Net)";
+      });
+    }
+
+    function openIntercomModal() {
+      playPopSound(720);
+      document.getElementById("intercomModal").classList.add("open");
+      initPeerIntercom();
+    }
+
+    function closeIntercomModal() {
+      endPeerCall();
+      document.getElementById("intercomModal").classList.remove("open");
+    }
+
+    async function startPeerCall() {
+      const targetId = document.getElementById("targetRoomInput").value.trim().toUpperCase();
+      if (!targetId || !peerInstance) return;
+      document.getElementById("callStatusText").textContent = `📡 Calling ${targetId}...`;
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById("localVideo").srcObject = localStream;
+        const call = peerInstance.call(targetId, localStream);
+        attachCallEvents(call);
+      } catch (_) {
+        document.getElementById("callStatusText").textContent = "⚠️ Please allow camera and microphone access.";
+      }
+    }
+
+    function attachCallEvents(call) {
+      activeCall = call;
+      call.on("stream", (remoteStream) => {
+        document.getElementById("remoteVideo").srcObject = remoteStream;
+        document.getElementById("callStatusText").style.display = "none";
+      });
+      call.on("close", endPeerCall);
+    }
+
+    function endPeerCall() {
+      if (activeCall) {
+        try { activeCall.close(); } catch (_) {}
+        activeCall = null;
+      }
+      if (localStream) {
+        localStream.getTracks().forEach((t) => t.stop());
+        localStream = null;
+      }
+      document.getElementById("localVideo").srcObject = null;
+      document.getElementById("remoteVideo").srcObject = null;
+      document.getElementById("callStatusText").style.display = "block";
+      document.getElementById("callStatusText").textContent = "Call ended — Ready for next call";
+    }
+
+    // =========================================================================
     // CATEGORIES & MEGA GRID RENDERING
     // =========================================================================
+    function getAllShows() {
+      return appState.customShow ? [appState.customShow, ...BASE_SHOWS] : BASE_SHOWS;
+    }
+
+    function getApprovedShows() {
+      return getAllShows().filter((s) => {
+        if (appState.hiddenIds.has(s.id)) return false;
+        if (appState.profile === "little" && !s.toddlerSafe) return false;
+        return true;
+      });
+    }
+
     function renderCategoryBar() {
       const bar = document.getElementById("categoryBar");
       const cats = currentMode === "shows"
@@ -1700,16 +2197,9 @@
       currentCategory = "all";
       document.getElementById("tabShows").classList.toggle("mode-active", mode === "shows");
       document.getElementById("tabLive").classList.toggle("mode-active", mode === "live");
+      renderContinueWatching();
       renderCategoryBar();
       renderMainGrid();
-    }
-
-    function getApprovedShows() {
-      return ON_DEMAND_SHOWS.filter((s) => {
-        if (guardrails.hiddenIds.has(s.id)) return false;
-        if (guardrails.toddlerOnly && !s.toddlerSafe) return false;
-        return true;
-      });
     }
 
     function getTotalEpisodes(show) {
@@ -1727,17 +2217,20 @@
         );
 
         const totalEps = list.reduce((sum, s) => sum + getTotalEpisodes(s), 0);
-        stats.innerHTML = `<span>📚 Showing <strong>${list.length} Series</strong> (${totalEps.toLocaleString()}+ Episodes across all seasons)</span><span>🛡️ Kid-Locked • Zero Live-Action Vloggers</span>`;
+        const profileLabel = appState.profile === "little" ? "Little Sister (2+)" : "Big Sister (7+)";
+        stats.innerHTML = `<span>📚 <strong>${profileLabel} Profile</strong> • ${list.length} Series (${totalEps.toLocaleString()}+ Episodes)</span><span>🛡️ Kid-Locked • Zero Live-Action Vloggers</span>`;
 
         list.forEach((show) => {
           const total = getTotalEpisodes(show);
+          const watchedCount = [...appState.watchedKeys].filter((k) => k.startsWith(show.id + ":")).length;
           const card = document.createElement("div");
-          card.className = "show-card nav-item";
+          card.className = `show-card nav-item ${show.isFamilySpecial ? "family-special" : ""}`;
           card.tabIndex = 0;
           card.innerHTML = `
             <div class="card-banner" style="background: ${show.gradient};">
               <span class="age-pill">${show.age}</span>
               <span class="lang-pill">${show.lang}</span>
+              ${watchedCount > 0 ? `<span class="watched-badge">✅ ${watchedCount} Watched</span>` : ""}
               <span class="season-badge">${show.seasons.length} Season${show.seasons.length > 1 ? "s" : ""} • ${total} Ep</span>
               <div class="card-emoji">${show.emoji}</div>
             </div>
@@ -1757,7 +2250,7 @@
         });
       } else {
         const list = liveChannels.filter((ch) => {
-          if (guardrails.hiddenIds.has(ch.id || ch.url)) return false;
+          if (appState.hiddenIds.has(ch.id || ch.url)) return false;
           if (currentCategory !== "all" && ch.tag !== currentCategory) return false;
           return true;
         });
@@ -1827,12 +2320,13 @@
       const baseOffset = season.startIndex || 0;
       for (let i = 0; i < season.count; i++) {
         const epNumber = baseOffset + i + 1;
+        const isWatched = appState.watchedKeys.has(`${show.id}:${seasonIdx}:${i}`);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "ep-btn nav-item";
+        btn.className = `ep-btn nav-item ${isWatched ? "watched" : ""}`;
         btn.innerHTML = `
-          <span class="ep-num">Episode ${epNumber}</span>
-          <span class="ep-label">▶️ Tap to Play</span>
+          <span class="ep-num">Episode ${epNumber} ${isWatched ? "✅" : ""}</span>
+          <span class="ep-label">${isWatched ? "Watched • Tap to Replay" : "▶️ Tap to Play"}</span>
         `;
         btn.onclick = () => playShowEpisode(show, seasonIdx, i);
         epGrid.appendChild(btn);
@@ -1851,7 +2345,6 @@
       const ytWrap = document.getElementById("ytPlayerWrap");
       ytWrap.style.display = "block";
 
-      // Reset target container cleanly so playlist vs search-playlist switches reliably
       if (ytPlayer && typeof ytPlayer.destroy === "function") {
         try { ytPlayer.destroy(); } catch (_) {}
         ytPlayer = null;
@@ -1908,6 +2401,7 @@
 
       const season = show.seasons[seasonIdx] || show.seasons[0];
       const globalIndex = (season.startIndex || 0) + indexWithinSeason;
+      recordWatchedProgress(show, seasonIdx, indexWithinSeason, globalIndex + 1);
 
       const theater = document.getElementById("theaterOverlay");
       const video = document.getElementById("hlsVideo");
@@ -1945,7 +2439,7 @@
       } else if (event.data === 2) {
         document.getElementById("playPauseBtn").textContent = "▶️ Play";
       } else if (event.data === 0) {
-        if (guardrails.autoNext && activeShow) {
+        if (appState.autoNext && activeShow) {
           playNextEpisode();
         } else {
           document.getElementById("episodeCompleteOverlay").classList.add("open");
@@ -1998,7 +2492,7 @@
             const pct = Math.min(100, (cur / dur) * 100);
             document.getElementById("progressFill").style.width = `${pct}%`;
             if (dur - cur <= 1.5 && activeShow) {
-              if (guardrails.autoNext) {
+              if (appState.autoNext) {
                 playNextEpisode();
               } else {
                 ytPlayer.pauseVideo();
@@ -2111,6 +2605,7 @@
       video.removeAttribute("src");
       video.style.display = "none";
       theater.classList.remove("open");
+      renderMainGrid();
     }
 
     function surpriseMe() {
@@ -2143,7 +2638,7 @@
     function toggleTheme() {
       playPopSound(580);
       const isNight = document.body.classList.toggle("night-mode");
-      document.getElementById("themeBtn").textContent = isNight ? "☀️ Day Mode" : "🌙 Night Mode";
+      document.getElementById("themeBtn").textContent = isNight ? "☀️ Day" : "🌙 Night";
     }
 
     // =========================================================================
@@ -2151,6 +2646,11 @@
     // =========================================================================
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" || e.key === "Backspace") {
+        if (document.getElementById("intercomModal").classList.contains("open")) {
+          e.preventDefault();
+          closeIntercomModal();
+          return;
+        }
         if (document.getElementById("pinModal").classList.contains("open")) {
           e.preventDefault();
           closePinModal();
@@ -2169,9 +2669,12 @@
       }
 
       if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
       e.preventDefault();
 
-      const scope = document.getElementById("pinModal").classList.contains("open")
+      const scope = document.getElementById("intercomModal").classList.contains("open")
+        ? document.getElementById("intercomModal")
+        : document.getElementById("pinModal").classList.contains("open")
         ? document.getElementById("pinModal")
         : document.getElementById("theaterOverlay").classList.contains("open")
         ? document.getElementById("theaterOverlay")
@@ -2224,7 +2727,14 @@
       }
     });
 
+    // Register lightweight Service Worker if supported over HTTPS
+    if ("serviceWorker" in navigator && isHttpOrigin) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    updateProfileButtons();
     updateParentUi();
+    renderContinueWatching();
     renderCategoryBar();
     renderMainGrid();
     loadLivePlaylists();
