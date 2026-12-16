@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v14 — Verified Episodes, Clean Navigation & Live TV</title>
+  <title>WonderToon TV v17 — Verified Episodes, Clean Navigation & Live TV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1156,7 +1156,7 @@
           ⬅️ Back to Library
         </button>
       </div>
-      <div class="season-bar" id="seasonBar"></div>
+      <div class="season-bar" id="seasonBar" style="display:none;"></div>
       <div class="episode-grid" id="episodeGrid"></div>
     </div>
   </div>
@@ -1269,11 +1269,19 @@
     // =========================================================================
     const OCTONAUTS_PLAYLIST = "PL0x0AiXfSE89lCDJ44XqCpAfYjU5FFA7I";
     const MASHA_AR_PLAYLIST = "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq";
-    const SHAUN_S1_PLAYLIST = "PL75WpgEj_KA0emeCJPhXLLX6KZemHxGgR";
+    const SHAUN_S1_PLAYLIST = "PL75WpgEj_KA2H_6ctlw4nDljtTmg88a9v";
+    const SHAUN_S3_PLAYLIST = "PL75WpgEj_KA1C211qFOrszY6PCQngFwqp";
     const MARUKO_AR_PLAYLIST = "PLf91noTD_kBixSGtlPQPXFUlBUNVdzSzN";
+    const MARUKO_1_66_PLAYLIST = "PLQ2wejqLZ8VGOU6llxzXlHKgBG5rPbsuj";
+    const MARUKO_25_PLAYLIST = "PL6xHnj7RmfTtfyy3UZzaHm0fq4kbX7Ahe";
     const ADNAN_LINA_PLAYLIST = "PLOGBomZN5t3mJKA00rQhX5NUXQ90t8UI4";
     const CAPTAIN_MAJID_PLAYLIST = "PLZ-CdRG36aUQ4iZuv-Ki8-GmD0-uBhV98";
     const MANSOUR_PLAYLIST = "PL5Ta9QG_u_Uee-qpOVzbt5CXQESJfmt2o";
+    const MASHA_SONGS_AR_PLAYLIST = "PLIjG_rA4zcnlFZ49yurh90pGM-pyzFRyx";
+    const MASHA_TALES_AR_PLAYLIST = "PLIjG_rA4zcnmkiIqmX217fiOFsLYVsYUF";
+    const MASHA_JP_PLAYLIST = "PLtLRgsiPYdUNJRzIW0agmJuy20wzxguo4";
+    const SHAUN_S2_PLAYLIST = "PL75WpgEj_KA0emeCJPhXLLX6KZemHxGgR";
+    const SHAUN_S3_PLAYLIST = "PL75WpgEj_KA1C211qFOrszY6PCQngFwqp";
 
     const BASE_SHOWS = [
       // ==================== OCTONAUTS (CONFIRMED WORKING) ====================
@@ -1289,9 +1297,7 @@
         planet: "bonbon",
         gradient: "linear-gradient(135deg, #0284c7, #06b6d4)",
         seasons: [
-          { name: "Full Episodes (Ep 1–50)", playlistId: OCTONAUTS_PLAYLIST, startIndex: 0, count: 50 },
-          { name: "More Ocean Rescues (Ep 51–100)", playlistId: OCTONAUTS_PLAYLIST, startIndex: 50, count: 50 },
-          { name: "Deep Sea Specials (Ep 101–148)", playlistId: OCTONAUTS_PLAYLIST, startIndex: 100, count: 48 }
+          { name: "All Episodes (1–148)", playlistId: OCTONAUTS_PLAYLIST, startIndex: 0, count: 148 }
         ]
       },
       {
@@ -1306,8 +1312,7 @@
         planet: "bonbon",
         gradient: "linear-gradient(135deg, #0369a1, #22d3ee)",
         seasons: [
-          { name: "Season 1–2 (Ep 1–50)", playlistId: OCTONAUTS_PLAYLIST, startIndex: 0, count: 50 },
-          { name: "Season 3–4 (Ep 51–100)", playlistId: OCTONAUTS_PLAYLIST, startIndex: 50, count: 50 }
+          { name: "All Episodes (1–100)", playlistId: OCTONAUTS_PLAYLIST, startIndex: 0, count: 100 }
         ]
       },
 
@@ -1354,7 +1359,7 @@
         planet: "bonbon",
         gradient: "linear-gradient(135deg, #16a34a, #84cc16)",
         seasons: [
-          { name: "Season 1 Episodes (Ep 1–30)", playlistId: SHAUN_S1_PLAYLIST, startIndex: 0, count: 30 }
+          { name: "Episodes 1–30", playlistId: SHAUN_S1_PLAYLIST, startIndex: 0, count: 30 }
         ]
       },
       {
@@ -1405,6 +1410,81 @@
         ]
       },
 
+      {
+        id: "masha-songs-ar",
+        title: "\u2067أغاني ماشا والدب\u2069 • Masha Songs (AR)",
+        subtitle: "أغاني ومقاطع موسيقية لماشا والدب",
+        emoji: "🎶",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "zomoroda",
+        gradient: "linear-gradient(135deg, #f43f5e, #fb923c)",
+        seasons: [
+          { name: "Episodes 1–25", playlistId: MASHA_SONGS_AR_PLAYLIST, startIndex: 0, count: 25 }
+        ]
+      },
+      {
+        id: "masha-tales-ar",
+        title: "\u2067حكايات ماشا\u2069 • Masha Tales (AR)",
+        subtitle: "قصص وحكايات ماشا بالعربية",
+        emoji: "🦄",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "zomoroda",
+        gradient: "linear-gradient(135deg, #a855f7, #ec4899)",
+        seasons: [
+          { name: "Episodes 1–25", playlistId: MASHA_TALES_AR_PLAYLIST, startIndex: 0, count: 25 }
+        ]
+      },
+      {
+        id: "shaun-s2",
+        title: "\u2067شون ذا شيب (الموسم 2)\u2069 • Shaun S2",
+        subtitle: "حلقات الموسم الثاني من شون ذا شيب",
+        emoji: "🌾",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "All Ages",
+        category: "arabic",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #22c55e, #0ea5e9)",
+        seasons: [
+          { name: "Season 2 Episodes (1–30)", playlistId: SHAUN_S2_PLAYLIST, startIndex: 0, count: 30 }
+        ]
+      },
+      {
+        id: "shaun-s3",
+        title: "\u2067شون ذا شيب (الموسم 3)\u2069 • Shaun S3",
+        subtitle: "حلقات الموسم الثالث من شون ذا شيب",
+        emoji: "🚜",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "All Ages",
+        category: "arabic",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #15803d, #84cc16)",
+        seasons: [
+          { name: "Season 3 Episodes (1–26)", playlistId: SHAUN_S3_PLAYLIST, startIndex: 0, count: 26 }
+        ]
+      },
+      {
+        id: "masha-jp",
+        title: "Masha & The Bear (Japan Anime Feed)",
+        subtitle: "マーシャとくま — Japanese Language Playlist",
+        emoji: "🇯🇵",
+        age: "Ages 3+",
+        toddlerSafe: true,
+        lang: "JP",
+        category: "anime",
+        planet: "zomoroda",
+        gradient: "linear-gradient(135deg, #ef4444, #f472b6)",
+        seasons: [
+          { name: "Episodes 1–25", playlistId: MASHA_JP_PLAYLIST, startIndex: 0, count: 25 }
+        ]
+      },
       // ==================== WESTERN & EDUCATIONAL ====================
     ];
 
@@ -1424,6 +1504,22 @@
     ];
 
     const VERIFIED_LIVE_CHANNELS = [
+      {
+        id: "live-masha-songs-247",
+        name: "Masha Songs 24/7 • أغاني ماشا",
+        tag: "Arabic Kids",
+        emoji: "🎶",
+        playlistId: MASHA_SONGS_AR_PLAYLIST,
+        startIndex: 0
+      },
+      {
+        id: "live-shaun-s2-247",
+        name: "Shaun Season 2 24/7 • شون ذا شيب",
+        tag: "Arabic Kids",
+        emoji: "🌾",
+        playlistId: SHAUN_S2_PLAYLIST,
+        startIndex: 0
+      },
       {
         id: "live-mansour-247",
         name: "Mansour Cartoon 24/7 • مغامرات منصور",
@@ -1475,7 +1571,7 @@
     ];
 
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v14";
+    const STORAGE_KEY = "wondertoon_state_v17";
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
     function loadState() {
