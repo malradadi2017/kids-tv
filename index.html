@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v21 — Verified Episodes, Clean Navigation & Live TV</title>
+  <title>WonderToon TV v22 — Verified Episodes, Clean Navigation & Live TV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1205,9 +1205,7 @@
 
     <div id="streamLoaderPill">⏳ Connecting Stream...</div>
 
-    <div id="ytPlayerWrap" style="display:none;">
-      <div id="ytApiTarget"></div>
-    </div>
+    <div id="ytPlayerWrap" style="display:none;"></div>
 
     <div id="kidGlassShield" onclick="togglePlayPause()" title="Kid-Safe Theater Shield Active"></div>
 
@@ -1254,11 +1252,12 @@
     <div id="streamNotice">
       <div style="font-size:3.5rem;">🛸</div>
       <h2 id="noticeTitle" style="font-family:'Fredoka',sans-serif; font-size:1.8rem;">Episode Unavailable</h2>
-      <p id="noticeDesc" style="color:#cbd5e1; max-width:480px;">This item didn't start within 7 seconds. Tap below to try another episode or cartoon.</p>
+      <p id="noticeDesc" style="color:#cbd5e1; max-width:480px;">This item didn't start within 18 seconds. Tap below to try another episode or cartoon.</p>
       <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
-        <button type="button" class="modal-btn primary" onclick="playNextEpisode()">⏭️ Try Next</button>
-        <button type="button" class="modal-btn" onclick="surpriseMe()">✨ Random Cartoon</button>
-        <button type="button" class="modal-btn" onclick="closeTheater()">⬅️ Back to List</button>
+        <button type="button" class="modal-btn primary nav-item" id="keepWatchingNoticeBtn" onclick="dismissStreamNotice()">▶️ Close Notice &amp; Keep Watching</button>
+        <button type="button" class="modal-btn nav-item" onclick="playNextEpisode()">⏭️ Try Next</button>
+        <button type="button" class="modal-btn nav-item" onclick="surpriseMe()">✨ Random Cartoon</button>
+        <button type="button" class="modal-btn nav-item" onclick="closeTheater()">⬅️ Back to List</button>
       </div>
     </div>
   </div>
@@ -1268,7 +1267,7 @@
     // VERIFIED YOUTUBE PLAYLISTS (v12)
     // =========================================================================
     // =========================================================================
-    // MASTER VERIFIED PLAYLISTS & MARATHON VIDEO IDs (WonderToon TV v21)
+    // MASTER VERIFIED PLAYLISTS & MARATHON VIDEO IDs (WonderToon TV v22)
     // =========================================================================
 
     // --- Proven Working Anchors (from v20 & indexold6.html) ---
@@ -2146,7 +2145,7 @@
     ];
 
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v21";
+    const STORAGE_KEY = "wondertoon_state_v22";
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
     function loadState() {
@@ -2886,7 +2885,7 @@
       streamWatchdog = setTimeout(() => {
         setLoaderVisible(false);
         if (typeof onFailure === "function") onFailure();
-      }, 7500);
+      }, 18000);
 
       const playerVars = {
         autoplay: 1,
@@ -2913,9 +2912,12 @@
           playerVars,
           events: {
             onStateChange: (event) => {
-              if (event.data === 1 || event.data === 3) {
+              if (event.data === 1) {
                 clearWatchdog();
                 setLoaderVisible(false);
+                document.getElementById("streamNotice")?.classList.remove("open");
+              } else if (event.data === 3) {
+                setLoaderVisible(true, "⏳ Buffering Video...");
               }
               onYtStateChange(event);
             },
@@ -3140,6 +3142,14 @@
       document.getElementById("exitTheaterBtn").focus();
     }
 
+    function dismissStreamNotice() {
+      playPopSound(600);
+      document.getElementById("streamNotice")?.classList.remove("open");
+      if (ytPlayer && typeof ytPlayer.playVideo === "function") {
+        try { ytPlayer.playVideo(); } catch (_) {}
+      }
+    }
+
     function closeTheater() {
       playPopSound(420);
       clearInterval(progressInterval);
@@ -3217,6 +3227,8 @@
 
       const scope = document.getElementById("pinModal").classList.contains("open")
         ? document.getElementById("pinModal")
+        : document.getElementById("streamNotice").classList.contains("open")
+        ? document.getElementById("streamNotice")
         : document.getElementById("theaterOverlay").classList.contains("open")
         ? document.getElementById("theaterOverlay")
         : document.getElementById("episodeModal").classList.contains("open")
