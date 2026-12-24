@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v26 — 16 Ad-Free Archive Collections + Clean YouTube Library</title>
+  <title>WonderToon TV v27 — Fixed JS SyntaxError, D-Pad & 16 Ad-Free Archive Collections</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1053,6 +1053,10 @@
       width: 100%;
       overflow: hidden;
     }
+    .logo-badge, .card-emoji, .cw-emoji, .sheet-emoji {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      font-variant-emoji: emoji;
+    }
     .audit-badge {
       display: inline-flex;
       align-items: center;
@@ -1204,7 +1208,7 @@
     <section class="tester-panel" id="testerPanel">
       <div class="parent-row">
         <div>
-          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:var(--purple);">🧪 Two-Stage YouTube ID &amp; Language Tester (v26)</strong>
+          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:var(--purple);">🧪 Two-Stage YouTube ID &amp; Language Tester (v27)</strong>
           <p style="color:var(--muted); font-size:0.88rem; font-weight:700;">
             Stage 1 audits remaining YouTube playlists/videos (short 11-char IDs, UU uploads, duplicates). Stage 2 probes live IFrame embed status and lets you tag AR / EN / Drop.
           </p>
@@ -1609,8 +1613,6 @@
         seasons: [
           { name: "Full Arabic Episodes (1–30)", playlistId: ROSIE_AR_PLAYLIST, startIndex: 0, count: 30 }
         ]
-      }
-        ]
       },
       {
         id: "noble-boy-ar",
@@ -1750,6 +1752,18 @@
           { name: "Pack 2 (1–20)", playlistId: SPONGEBOB_AR_2_PLAYLIST, startIndex: 0, count: 20 }
         ]
       },
+      {
+        id: "spacetoon-compilations",
+        title: "\u2067منوعات سبيستون وكرتون عربي\u2069 • Spacetoon Mix",
+        subtitle: "مقاطع وحلقات منوعة من الكرتون والأنمي العربي",
+        emoji: "🪐",
+        age: "Ages 4+",
+        toddlerSafe: true,
+        lang: "AR",
+        category: "arabic",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #7c3aed, #ec4899)",
+        seasons: [
           { name: "Arabic Cartoons & Movies (1–25)", playlistId: ARABIC_MOVIES_COMP_PLAYLIST, startIndex: 0, count: 25 },
           { name: "Educational & Kids (1–20)", playlistId: ARABIC_EDUCATIONAL_PLAYLIST, startIndex: 0, count: 20 },
           { name: "Cartoons & Stories (1–20)", playlistId: ARABIC_CARTOONS_MIX_PLAYLIST, startIndex: 0, count: 20 },
@@ -1812,6 +1826,18 @@
           { name: "Jet To The Rescue (1–15)", playlistId: PAW_JET_PLAYLIST, startIndex: 0, count: 15 }
         ]
       },
+      {
+        id: "spongebob-en",
+        title: "SpongeBob SquarePants • Full Episodes",
+        subtitle: "Bikini Bottom Adventures with SpongeBob & Patrick",
+        emoji: "🍍",
+        age: "Ages 5+",
+        toddlerSafe: false,
+        lang: "EN",
+        category: "western",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #eab308, #0284c7)",
+        seasons: [
           { name: "Season 1 (1–20)", playlistId: SPONGEBOB_S1_PLAYLIST, startIndex: 0, count: 20 },
           { name: "Season 3 (1–20)", playlistId: SPONGEBOB_S3_PLAYLIST, startIndex: 0, count: 20 }
         ]
@@ -1909,6 +1935,18 @@
           { name: "Snow & Seven 3D (1–15)", playlistId: SNOW_SEVEN_PLAYLIST, startIndex: 0, count: 15 }
         ]
       },
+      {
+        id: "kids-marathons-en",
+        title: "Kids Cartoon Marathons & Stories (EN)",
+        subtitle: "Full cartoon marathons, Lily & Max & ElePant tales",
+        emoji: "🐘",
+        age: "Ages 2+",
+        toddlerSafe: true,
+        lang: "EN",
+        category: "western",
+        planet: "bonbon",
+        gradient: "linear-gradient(135deg, #14b8a6, #3b82f6)",
+        seasons: [
           { name: "ElePant Tales (1–2)", playlistId: ELEPANT_EN_PLAYLIST, startIndex: 0, count: 2 }
         ]
       },
@@ -2071,7 +2109,6 @@
     // AD-FREE INTERNET ARCHIVE COLLECTIONS (9 ARABIC + 7 ENGLISH = 16 TOTAL)
     // =========================================================================
     const INTERNET_ARCHIVE_COLLECTIONS = [
-      // --- Arabic Collections (9) ---
       {
         id: "ia-timon-pumbaa-ar",
         title: "تيمون وبومبا بالعربي • Timon & Pumbaa (AR)",
@@ -2171,7 +2208,6 @@
         gradient: "linear-gradient(135deg, #7c3aed, #ec4899)",
         identifier: "20210811_20210811_2250"
       },
-      // --- English Collections (7) ---
       {
         id: "ia-videotoons-1-6",
         title: "Videotoons Complete Collection (Vol. 1–6)",
@@ -2335,7 +2371,7 @@
     ];
 
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v26";
+    const STORAGE_KEY = "wondertoon_state_v27";
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
     function loadState() {
@@ -3739,6 +3775,7 @@
 
       if (!isArrow) return;
       e.preventDefault();
+      e.stopImmediatePropagation();
 
       if (!items.includes(current)) {
         focusComponent(items[0]);
