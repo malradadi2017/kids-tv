@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v27 — Fixed JS SyntaxError, D-Pad & 16 Ad-Free Archive Collections</title>
+  <title>WonderToon TV v28 — Fixed Archive Iframe Sizing, Loading Indicator & Direct Fallback</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1057,6 +1057,23 @@
       font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
       font-variant-emoji: emoji;
     }
+    #ytPlayerWrap.archive-mode {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: none !important;
+      pointer-events: auto !important;
+      background: #000000;
+    }
+    #ytPlayerWrap.archive-mode iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      pointer-events: auto !important;
+    }
     .audit-badge {
       display: inline-flex;
       align-items: center;
@@ -1208,7 +1225,7 @@
     <section class="tester-panel" id="testerPanel">
       <div class="parent-row">
         <div>
-          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:var(--purple);">🧪 Two-Stage YouTube ID &amp; Language Tester (v27)</strong>
+          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:var(--purple);">🧪 Two-Stage YouTube ID &amp; Language Tester (v28)</strong>
           <p style="color:var(--muted); font-size:0.88rem; font-weight:700;">
             Stage 1 audits remaining YouTube playlists/videos (short 11-char IDs, UU uploads, duplicates). Stage 2 probes live IFrame embed status and lets you tag AR / EN / Drop.
           </p>
@@ -1325,6 +1342,9 @@
   <div id="theaterOverlay">
     <div id="theaterTopMask">
       <div id="playingLabel">Now Playing</div>
+      <a id="openArchiveDirectBtn" href="#" target="_blank" rel="noopener noreferrer" class="ctrl-btn nav-item" style="display:none; text-decoration:none; background:#0ea5e9; border-color:#38bdf8;">
+        🔗 Open Direct on Archive
+      </a>
       <button type="button" class="ctrl-btn back-safe nav-item" id="exitTheaterBtn" onclick="closeTheater()">
         ⬅️ Back to Cartoons
       </button>
@@ -2371,7 +2391,7 @@
     ];
 
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v27";
+    const STORAGE_KEY = "wondertoon_state_v28";
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
     function loadState() {
@@ -3616,10 +3636,12 @@
       activeLiveIndex = -1;
       clearInterval(progressInterval);
       clearWatchdog();
-      setLoaderVisible(false);
 
       const theater = document.getElementById("theaterOverlay");
       const ytWrap = document.getElementById("ytPlayerWrap");
+      const directBtn = document.getElementById("openArchiveDirectBtn");
+      const directUrl = `https://archive.org/details/${encodeURIComponent(item.identifier)}`;
+
       document.getElementById("streamNotice").classList.remove("open");
       document.getElementById("episodeCompleteOverlay").classList.remove("open");
       document.getElementById("nextEpisodeBtn").style.display = "none";
@@ -3630,15 +3652,42 @@
       document.getElementById("progressFill").style.width = "100%";
       document.getElementById("playingLabel").textContent = `${item.emoji} ${item.title} (Ad-Free Archive)`;
 
+      if (directBtn) {
+        directBtn.href = directUrl;
+        directBtn.style.display = "inline-flex";
+      }
+
       if (ytPlayer && typeof ytPlayer.destroy === "function") {
         try { ytPlayer.destroy(); } catch (_) {}
         ytPlayer = null;
       }
+
+      setLoaderVisible(true, "⏳ Loading Internet Archive...");
       ytWrap.style.display = "block";
+      ytWrap.classList.add("archive-mode");
       ytWrap.style.pointerEvents = "auto";
       ytWrap.style.transform = "none";
       document.getElementById("kidGlassShield").style.display = "none";
-      ytWrap.innerHTML = `<iframe src="https://archive.org/embed/${encodeURIComponent(item.identifier)}" width="100%" height="100%" frameborder="0" webkitallowfullscreen="true" mozallowfullscreen="true" allowfullscreen></iframe>`;
+
+      ytWrap.innerHTML = `<iframe id="archiveIframe" src="https://archive.org/embed/${encodeURIComponent(item.identifier)}" width="100%" height="100%" frameborder="0" webkitallowfullscreen="true" mozallowfullscreen="true" allowfullscreen></iframe>`;
+
+      const frame = document.getElementById("archiveIframe");
+      if (frame) {
+        frame.addEventListener("load", () => {
+          clearWatchdog();
+          setLoaderVisible(false);
+        });
+      }
+
+      streamWatchdog = setTimeout(() => {
+        setLoaderVisible(false);
+        const noticeTitle = document.getElementById("noticeTitle");
+        const noticeDesc = document.getElementById("noticeDesc");
+        if (noticeTitle) noticeTitle.textContent = "Archive Embed Slow or Blocked";
+        if (noticeDesc) noticeDesc.textContent = "This Internet Archive item didn't finish loading within 12 seconds. Tap 'Open Direct on Archive' in the top bar to check it directly.";
+        document.getElementById("streamNotice").classList.add("open");
+      }, 12000);
+
       theater.classList.add("open");
       document.getElementById("exitTheaterBtn").focus();
     }
@@ -3658,8 +3707,11 @@
         ytPlayer = null;
       }
       ytWrap.style.display = "none";
+      ytWrap.classList.remove("archive-mode");
       ytWrap.style.pointerEvents = "none";
       ytWrap.style.transform = "scale(1.16)";
+      const directBtn = document.getElementById("openArchiveDirectBtn");
+      if (directBtn) directBtn.style.display = "none";
       document.getElementById("kidGlassShield").style.display = "block";
       document.getElementById("playPauseBtn").style.display = "inline-flex";
       theater.classList.remove("open");
