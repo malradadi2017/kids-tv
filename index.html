@@ -6,1121 +6,146 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="light only" />
   <meta name="theme-color" content="#0ea5e9" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v28 — Fixed Archive Iframe Sizing, Loading Indicator & Direct Fallback</title>
+  <title>WonderToon TV v30 — Full Library + Direct HTML5 MP4 Player + 16 Archive Collections</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://www.youtube.com/iframe_api"></script>
   <style>
     :root {
       color-scheme: light only;
       --bg-grad: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
-      --pattern-color: rgba(56, 189, 248, 0.14);
       --surface: #ffffff;
       --surface-alt: #f8fafc;
       --text: #1e293b;
       --muted: #64748b;
       --primary: #0ea5e9;
       --secondary: #f97316;
-      --mint: #10b981;
       --purple: #8b5cf6;
-      --pink: #ec4899;
       --border: #e2e8f0;
       --focus-ring: #f59e0b;
       --focus-glow: rgba(245, 158, 11, 0.55);
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
     }
-
     body.night-mode {
       --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #311042 100%);
-      --pattern-color: rgba(250, 204, 21, 0.12);
       --surface: #1e293b;
       --surface-alt: #0f172a;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #38bdf8;
       --secondary: #fb923c;
-      --mint: #34d399;
       --purple: #a78bfa;
-      --pink: #f472b6;
       --border: #334155;
       --focus-ring: #fde047;
       --focus-glow: rgba(253, 224, 71, 0.45);
       --shadow: 0 12px 28px -5px rgba(0, 0, 0, 0.45);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
       min-height: 100vh;
       background: var(--bg-grad);
       color: var(--text);
-      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-      padding: 20px 34px 64px;
-      position: relative;
-      overflow-x: hidden;
-      transition: background 0.35s ease, color 0.35s ease;
+      font-family: 'Nunito', system-ui, sans-serif;
+      padding: 20px 28px 64px;
     }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-image:
-        radial-gradient(circle at 12% 18%, var(--pattern-color) 0 18px, transparent 19px),
-        radial-gradient(circle at 86% 14%, var(--pattern-color) 0 26px, transparent 27px),
-        radial-gradient(circle at 75% 82%, var(--pattern-color) 0 22px, transparent 23px),
-        radial-gradient(circle at 18% 85%, var(--pattern-color) 0 16px, transparent 17px);
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 1;
-      max-width: 1720px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .logo-badge {
-      width: 54px;
-      height: 54px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #f97316, #ec4899);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.85rem;
-      box-shadow: 0 8px 18px rgba(236, 72, 153, 0.35);
-      animation: floatBob 3.2s ease-in-out infinite;
-    }
-
-    @keyframes floatBob {
-      0%, 100% { transform: translateY(0px) rotate(-2deg); }
-      50% { transform: translateY(-4px) rotate(2deg); }
-    }
-
-    .brand h1 {
-      font-family: 'Fredoka', cursive, sans-serif;
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-    }
-
-    .brand p {
-      font-size: 0.9rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
-    }
-
-    .pill-btn {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.98rem;
-      font-weight: 600;
-      padding: 10px 17px;
-      border-radius: 999px;
-      border: 3px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      box-shadow: var(--shadow);
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    .pill-btn.mode-active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .pill-btn.surprise-btn {
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      border-color: transparent;
-      color: #ffffff;
-    }
-
-    .pill-btn.parent-open {
-      background: #ef4444;
-      border-color: #ef4444;
-      color: #ffffff;
-    }
-
-    .nav-item:focus-visible, .pill-btn:focus, .cat-chip:focus, .show-card:focus, .ep-btn:focus, .modal-btn:focus, .ctrl-btn:focus, .pin-key:focus, .season-pill:focus, .profile-pill:focus, .cw-card:focus, .fav-star-btn:focus, .planet-chip:focus {
-      outline: none;
-      border-color: var(--focus-ring) !important;
-      box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.25) !important;
-      transform: scale(1.05) translateY(-2px);
-      z-index: 20;
-    }
-
-    .profile-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border: 3px solid var(--border);
-      border-radius: 22px;
-      padding: 11px 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-      flex-wrap: wrap;
-    }
-
-    .profile-group {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
-    }
-
-    .profile-pill {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.96rem;
-      font-weight: 600;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 2px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .profile-pill.active-big {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      border-color: transparent;
-      color: #ffffff;
-    }
-
-    .profile-pill.active-little {
-      background: linear-gradient(135deg, #ec4899, #f97316);
-      border-color: transparent;
-      color: #ffffff;
-    }
-
-    .search-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-alt);
-      border: 2px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      min-width: 240px;
-    }
-
-    .search-box input {
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-      width: 100%;
-      outline: none;
-      user-select: text;
-    }
-
-    #parentDrawer {
-      display: none;
-      background: var(--surface);
-      border: 3px solid #ef4444;
-      border-radius: 24px;
-      padding: 20px 24px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    #parentDrawer.open {
-      display: flex;
-    }
-
-    .parent-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .parent-controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .custom-shelf-box {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      background: var(--surface-alt);
-      padding: 12px 16px;
-      border-radius: 16px;
-      border: 2px dashed var(--border);
-    }
-
-    .custom-input {
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 700;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      min-width: 210px;
-      user-select: text;
-    }
-
-    .custom-list-tags {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      width: 100%;
-    }
-
-    .custom-tag {
-      background: #fef3c7;
-      color: #92400e;
-      border: 2px solid #f59e0b;
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.86rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .timer-pill {
-      background: #fef3c7;
-      color: #92400e;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 2px solid #f59e0b;
-      display: none;
-    }
-
-    .timer-pill.visible {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    #pinnedRows {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .shelf-block {
-      display: none;
-    }
-
-    .shelf-block.visible {
-      display: block;
-    }
-
-    .section-label {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.12rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .cw-strip {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
-
-    .cw-card {
-      min-width: 245px;
-      background: var(--surface);
-      border: 3px solid var(--primary);
-      border-radius: 20px;
-      padding: 12px 15px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      text-align: left;
-    }
-
-    .cw-card.fav-card {
-      border-color: #ec4899;
-    }
-
-    .cw-emoji {
-      font-size: 2.2rem;
-    }
-
-    .cw-title {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.02rem;
-      font-weight: 700;
-      unicode-bidi: isolate;
-    }
-
-    .cw-meta {
-      font-size: 0.84rem;
-      color: var(--primary);
-      font-weight: 800;
-    }
-
-    .category-bar {
-      display: flex;
-      gap: 9px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .planet-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .cat-chip {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 600;
-      padding: 9px 15px;
-      border-radius: 16px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: transform 0.14s ease, background 0.14s ease;
-    }
-
-    .cat-chip.active {
-      background: var(--secondary);
-      border-color: var(--secondary);
-      color: #ffffff;
-    }
-
-    .planet-chip {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .planet-chip.active {
-      background: var(--purple);
-      border-color: var(--purple);
-      color: #ffffff;
-    }
-
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      font-weight: 800;
-      color: var(--muted);
-      font-size: 0.92rem;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-      gap: 22px;
-    }
-
-    .show-card {
-      background: var(--surface);
-      border: 3px solid var(--border);
-      border-radius: 24px;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .show-card.family-special {
-      border-color: #f59e0b;
-      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.25);
-    }
-
-    .card-banner {
-      height: 146px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 16px;
-      text-align: center;
-    }
-
-    .card-emoji {
-      font-size: 3.5rem;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
-      transition: transform 0.2s ease;
-    }
-
-    .show-card:focus .card-emoji, .show-card:hover .card-emoji {
-      transform: scale(1.14) rotate(-4deg);
-    }
-
-    .age-pill {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: rgba(255, 255, 255, 0.94);
-      color: #0f172a;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
-
-    .fav-star-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(255, 255, 255, 0.92);
-      font-size: 1.15rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
-    }
-
-    .season-badge {
-      position: absolute;
-      bottom: 10px;
-      right: 12px;
-      background: rgba(255, 255, 255, 0.92);
-      color: #0f172a;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-
-    .watched-badge {
-      position: absolute;
-      bottom: 10px;
-      left: 12px;
-      background: #10b981;
-      color: #ffffff;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-
-    .card-body {
-      padding: 15px 18px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .card-title {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.18rem;
-      font-weight: 700;
-      line-height: 1.3;
-      unicode-bidi: isolate;
-    }
-
-    .card-sub {
-      font-size: 0.88rem;
-      color: var(--muted);
-      font-weight: 700;
-      unicode-bidi: isolate;
-    }
-
-    .card-cta {
-      margin-top: auto;
-      padding-top: 10px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.93rem;
-      font-weight: 600;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .hide-item-btn {
-      display: none;
-      margin-top: 10px;
-      background: #ef4444;
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 9px;
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    body.parent-unlocked .hide-item-btn {
-      display: block;
-    }
-
-    .overlay-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(8px);
-      z-index: 90;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .overlay-modal.open {
-      display: flex;
-    }
-
-    .episode-sheet {
-      background: var(--surface);
-      border: 3px solid var(--border);
-      border-radius: 28px;
-      width: 100%;
-      max-width: 1060px;
-      max-height: 88vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    }
-
-    .sheet-header {
-      padding: 20px 26px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      border-bottom: 2px solid var(--border);
-      flex-wrap: wrap;
-    }
-
-    .sheet-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .sheet-emoji {
-      font-size: 2.6rem;
-    }
-
-    .sheet-header h2 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.65rem;
-      unicode-bidi: isolate;
-    }
-
-    .season-bar {
-      padding: 14px 26px 0;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .season-pill {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.96rem;
-      font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: 2px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .season-pill.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .episode-grid {
-      padding: 20px 26px 26px;
-      overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 13px;
-    }
-
-    .ep-btn {
-      background: var(--surface-alt);
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      padding: 15px 12px;
-      text-align: center;
-      cursor: pointer;
-      color: var(--text);
-      font-family: 'Fredoka', sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      transition: transform 0.12s ease;
-    }
-
-    .ep-btn.watched {
-      border-color: #10b981;
-      background: rgba(16, 185, 129, 0.08);
-    }
-
-    .ep-num {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .ep-label {
-      font-family: 'Nunito', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .pin-card {
-      background: var(--surface);
-      border: 3px solid var(--border);
-      border-radius: 28px;
-      padding: 28px;
-      width: 100%;
-      max-width: 410px;
-      text-align: center;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-    }
-
-    .pin-dots {
-      font-size: 2rem;
-      letter-spacing: 12px;
-      margin: 14px 0 20px;
-      min-height: 44px;
-      font-family: 'Fredoka', sans-serif;
-      color: var(--primary);
-    }
-
-    .pin-keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .pin-key {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.4rem;
-      font-weight: 700;
-      padding: 16px;
-      border-radius: 16px;
-      border: 2px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    /* Kid-Locked Fullscreen Theater */
-    #theaterOverlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: #000000;
-      z-index: 150;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    #theaterOverlay.open {
-      display: flex;
-    }
-
-    #ytPlayerWrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      pointer-events: none;
-      transform: scale(1.16);
-      transform-origin: center center;
-    }
-
-    #ytPlayerWrap iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      pointer-events: none !important;
-    }
-
-    #kidGlassShield {
-      position: absolute;
-      inset: 0;
-      z-index: 152;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    #theaterTopMask {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 92px;
-      background: linear-gradient(to bottom, #000000 58%, rgba(0, 0, 0, 0.72) 85%, transparent 100%);
-      z-index: 158;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 32px;
-      gap: 16px;
-    }
-
-    #playingLabel {
-      color: #ffffff;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.38rem;
-      unicode-bidi: isolate;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    #streamLoaderPill {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 155;
-      background: rgba(15, 23, 42, 0.88);
-      border: 2px solid #38bdf8;
-      color: #ffffff;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.2rem;
-      padding: 14px 26px;
-      border-radius: 999px;
-      display: none;
-      align-items: center;
-      gap: 10px;
-      pointer-events: none;
-    }
-
-    #streamLoaderPill.visible {
-      display: inline-flex;
-    }
-
-    #theaterBottomDock {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      min-height: 96px;
-      background: linear-gradient(to top, #000000 62%, rgba(0, 0, 0, 0.78) 88%, transparent 100%);
-      z-index: 158;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding: 14px 28px 20px;
-      gap: 10px;
-    }
-
-    .progress-track {
-      width: 100%;
-      max-width: 900px;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #f97316);
-      border-radius: 999px;
-      transition: width 0.4s linear;
-    }
-
-    .dock-buttons {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .ctrl-btn {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 600;
-      padding: 12px 20px;
-      border-radius: 999px;
-      border: 2px solid rgba(255, 255, 255, 0.28);
-      background: rgba(30, 41, 59, 0.92);
-      color: #ffffff;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .ctrl-btn.play-main {
-      background: #0ea5e9;
-      border-color: #38bdf8;
-    }
-
-    .ctrl-btn.next-ep {
-      background: #f97316;
-      border-color: #fb923c;
-    }
-
-    .ctrl-btn.back-safe {
-      background: #ef4444;
-      border-color: #f87171;
-    }
-
-    #episodeCompleteOverlay {
-      display: none;
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
-      z-index: 165;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 28px;
-      gap: 18px;
-      color: #ffffff;
-    }
-
-    #episodeCompleteOverlay.open {
-      display: flex;
-    }
-
-    #streamNotice {
-      display: none;
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.95);
-      color: #fff;
-      z-index: 165;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      text-align: center;
-      padding: 24px;
-    }
-
-    #streamNotice.open {
-      display: flex;
-    }
-
-    .modal-btn {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 600;
-      padding: 13px 24px;
-      border-radius: 999px;
-      border: 2px solid rgba(255,255,255,0.25);
-      background: #1e293b;
-      color: #ffffff;
-      cursor: pointer;
-    }
-
-    .modal-btn.primary {
-      background: #f97316;
-      border-color: #f97316;
-    }
-
-    .confetti-dot {
-      position: fixed;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 300;
-      animation: popConfetti 0.9s ease-out forwards;
-    }
-
-    @keyframes popConfetti {
-      0% { transform: translate(0, 0) scale(1); opacity: 1; }
-      100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
-    }
-
-    html[data-nav-mode="remote"] .show-card:hover,
-    html[data-nav-mode="remote"] .cw-card:hover,
-    html[data-nav-mode="remote"] .cat-chip:hover,
-    html[data-nav-mode="remote"] .pill-btn:hover {
-      transform: none;
-    }
-    html[data-nav-mode="remote"] .nav-item:focus,
-    html[data-nav-mode="remote"] .nav-item.tv-focused {
-      outline: none;
-      border-color: var(--focus-ring) !important;
-      box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.25) !important;
-      transform: scale(1.05) translateY(-2px);
-      z-index: 20;
-    }
-    .overlay-modal, .episode-grid, .cw-strip {
-      overscroll-behavior: contain;
-    }
-    body.modal-locked {
-      position: fixed;
-      width: 100%;
-      overflow: hidden;
-    }
-    .logo-badge, .card-emoji, .cw-emoji, .sheet-emoji {
+    .logo-badge, .card-emoji, .sheet-emoji {
       font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
       font-variant-emoji: emoji;
     }
-    #ytPlayerWrap.archive-mode {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      transform: none !important;
-      pointer-events: auto !important;
-      background: #000000;
+    .app-shell { max-width: 1720px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-badge {
+      width: 54px; height: 54px; border-radius: 18px;
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      display: flex; align-items: center; justify-content: center; font-size: 1.85rem;
+      box-shadow: 0 8px 18px rgba(236, 72, 153, 0.35);
     }
-    #ytPlayerWrap.archive-mode iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-      pointer-events: auto !important;
+    .brand h1 { font-family: 'Fredoka', sans-serif; font-size: 1.95rem; }
+    .brand p { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+    .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .pill-btn {
+      font-family: 'Fredoka', sans-serif; font-size: 0.95rem; font-weight: 600;
+      padding: 10px 16px; border-radius: 999px; border: 3px solid var(--border);
+      background: var(--surface); color: var(--text); cursor: pointer; box-shadow: var(--shadow);
     }
-    .audit-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.74rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 700;
+    .pill-btn.mode-active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .nav-item:focus {
+      outline: none; border-color: var(--focus-ring) !important;
+      box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.25) !important;
+      transform: scale(1.04);
     }
-    .audit-warn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
-    .audit-ok { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
-    .audit-dup { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
-    .tester-panel {
-      display: none;
-      background: var(--surface);
-      border: 3px solid var(--purple);
-      border-radius: 24px;
-      padding: 20px 24px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--surface); border: 3px solid var(--border); border-radius: 22px;
+      padding: 12px 18px; margin-bottom: 18px; flex-wrap: wrap; box-shadow: var(--shadow);
     }
-    .tester-panel.open { display: block; }
-    .tester-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.88rem;
+    .search-box {
+      display: flex; align-items: center; gap: 8px; background: var(--surface-alt);
+      border: 2px solid var(--border); border-radius: 999px; padding: 6px 14px; min-width: 240px;
     }
-    .tester-table th, .tester-table td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
+    .search-box input {
+      border: none; background: transparent; color: var(--text); font-weight: 700; width: 100%; outline: none; user-select: text;
     }
-    .tester-mini-btn {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      cursor: pointer;
-      margin-right: 4px;
+    .stats-bar { display: flex; justify-content: space-between; margin-bottom: 14px; font-weight: 800; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 20px; }
+    .show-card {
+      background: var(--surface); border: 3px solid var(--border); border-radius: 24px;
+      overflow: hidden; cursor: pointer; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    }
+    .show-card.direct-mp4 { border-color: #f59e0b; }
+    .card-banner { height: 140px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .card-emoji { font-size: 3.4rem; }
+    .age-pill, .season-badge {
+      position: absolute; background: rgba(255,255,255,0.94); color: #0f172a;
+      font-family: 'Fredoka', sans-serif; font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .age-pill { top: 12px; left: 12px; }
+    .season-badge { bottom: 10px; right: 12px; }
+    .card-body { padding: 15px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-title { font-family: 'Fredoka', sans-serif; font-size: 1.15rem; unicode-bidi: isolate; }
+    .card-sub { font-size: 0.88rem; color: var(--muted); font-weight: 700; unicode-bidi: isolate; }
+    .card-cta { margin-top: auto; padding-top: 10px; font-family: 'Fredoka', sans-serif; color: var(--primary); display: flex; justify-content: space-between; }
+
+    .overlay-modal {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px); z-index: 120; align-items: center; justify-content: center; padding: 20px;
+    }
+    .overlay-modal.open { display: flex; }
+    .episode-sheet {
+      background: var(--surface); border: 3px solid var(--border); border-radius: 28px;
+      width: 100%; max-width: 1060px; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sheet-header { padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); gap: 12px; flex-wrap: wrap; }
+    .episode-grid { padding: 20px 24px 26px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .ep-btn {
+      background: var(--surface-alt); border: 2px solid var(--border); border-radius: 16px;
+      padding: 14px; text-align: left; cursor: pointer; color: var(--text); font-family: 'Fredoka', sans-serif;
     }
 
+    #theaterOverlay {
+      display: none; position: fixed; inset: 0; background: #000; z-index: 200; flex-direction: column;
+    }
+    #theaterOverlay.open { display: flex; }
+    #theaterTopMask {
+      position: relative; z-index: 10; background: rgba(0,0,0,0.88);
+      display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; gap: 12px; flex-wrap: wrap;
+    }
+    #playingLabel { color: #fff; font-family: 'Fredoka', sans-serif; font-size: 1.25rem; }
+    #playerStage { position: relative; flex: 1; width: 100%; height: 100%; background: #000; }
+    #playerStage video, #playerStage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #000; }
+    #theaterBottomDock {
+      position: relative; z-index: 10; background: rgba(0,0,0,0.9);
+      display: flex; justify-content: center; gap: 10px; padding: 12px 20px 18px; flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      font-family: 'Fredoka', sans-serif; font-size: 1rem; padding: 10px 18px; border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.28); background: #1e293b; color: #fff; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .ctrl-btn.back-safe { background: #ef4444; border-color: #f87171; }
+    .ctrl-btn.next-ep { background: #f97316; border-color: #fb923c; }
+    .ctrl-btn.direct-link { background: #0ea5e9; border-color: #38bdf8; }
   </style>
 </head>
 <body>
@@ -1129,2762 +154,322 @@
       <div class="brand">
         <div class="logo-badge">🎬</div>
         <div>
-          <h1>WonderToon TV</h1>
-          <p>Verified Episodes • Clean Episode Flow • Live TV</p>
+          <h1>WonderToon TV v30</h1>
+          <p>Direct HTML5 Archive MP4 Player • 16 Ad-Free Archive Collections</p>
         </div>
       </div>
-
       <div class="top-actions">
-        <span class="timer-pill" id="timerBadge">⏳ 30m left</span>
-        <button type="button" class="pill-btn nav-item mode-active" id="tabShows" onclick="switchMode('shows')">
-          🍿 All Shows
-        </button>
-        <button type="button" class="pill-btn nav-item" id="tabSongs" onclick="switchMode('songs')">
-          🎵 Cartoon Songs
-        </button>
-        <button type="button" class="pill-btn nav-item" id="tabArchive" onclick="switchMode('archive')">
-          🎞️ Ad-Free Archive
-        </button>
-        <button type="button" class="pill-btn nav-item" id="tabLive" onclick="switchMode('live')">
-          📡 Live TV
-        </button>
-        <button type="button" class="pill-btn surprise-btn nav-item" onclick="surpriseMe()">
-          ✨ Surprise Me!
-        </button>
-        <button type="button" class="pill-btn nav-item" id="themeBtn" onclick="toggleTheme()">
-          🌙 Night
-        </button>
-        <button type="button" class="pill-btn nav-item" id="testerBtn" onclick="toggleTesterPanel()">
-          🧪 ID Tester
-        </button>
-        <button type="button" class="pill-btn nav-item" id="parentBtn" onclick="openParentModal()">
-          🔒 Parent
-        </button>
+        <button type="button" class="pill-btn nav-item mode-active" id="tabArchive" onclick="switchMode('archive')">🎞️ Ad-Free Archive</button>
+        <button type="button" class="pill-btn nav-item" id="tabDirect" onclick="switchMode('direct')">⚡ Direct MP4 Shows</button>
+        <button type="button" class="pill-btn nav-item" id="themeBtn" onclick="toggleTheme()">🌙 Night</button>
       </div>
     </header>
 
-    <div class="profile-bar">
-      <div class="profile-group">
-        <span style="font-family:'Fredoka',sans-serif; font-weight:700; color:var(--muted);">Who's Watching?</span>
-        <button type="button" class="profile-pill nav-item active-big" id="profBigBtn" onclick="switchProfile('big')">
-          👧🏻 Big Sister (7+ • Full Library)
-        </button>
-        <button type="button" class="profile-pill nav-item" id="profLittleBtn" onclick="switchProfile('little')">
-          👶🏻 Little Sister (2+ • Toddler Safe Only)
-        </button>
+    <div class="toolbar">
+      <div style="font-family:'Fredoka',sans-serif; font-weight:700; color:var(--muted);">
+        D-Pad / Arrows supported • Direct MP4 episodes auto-advance 01 → 42
       </div>
-
-      <div class="profile-group">
-        <div class="search-box">
-          <span>🔍</span>
-          <input type="text" id="searchInput" placeholder="Search Arabic / English..." oninput="renderMainGrid()" />
-        </div>
-        <button type="button" class="cat-chip nav-item" id="installAppBtn" style="display:none;" onclick="triggerPwaInstall()">
-          📲 Install TV App
-        </button>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search Arabic / English..." oninput="renderGrid()" />
       </div>
     </div>
 
-    <section id="parentDrawer">
-      <div class="parent-row">
-        <div>
-          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:#ef4444;">🔓 Parent Guardrails & Custom Playlists</strong>
-          <p style="color:var(--muted); font-size:0.9rem; font-weight:700;">Add custom YouTube playlists, set screen timers, or hide any show.</p>
-        </div>
-        <button type="button" class="pill-btn nav-item" onclick="lockParentMode()">✅ Save & Lock</button>
-      </div>
-
-      <div class="custom-shelf-box">
-        <span style="font-family:'Fredoka',sans-serif; font-weight:700;">⭐ Add Custom Playlist:</span>
-        <input type="text" class="custom-input" id="customShelfTitle" placeholder="Show Title (e.g. Oops Mart Anime)" />
-        <input type="text" class="custom-input" id="customShelfPlaylist" placeholder="YouTube Playlist ID or Link" />
-        <button type="button" class="cat-chip active nav-item" onclick="addCustomFamilyShow()">➕ Add to Library</button>
-        <div class="custom-list-tags" id="customListTags"></div>
-      </div>
-
-      <div class="parent-controls">
-        <button type="button" class="cat-chip nav-item" id="autoNextBtn" onclick="toggleAutoNext()">
-          🔁 Auto-Play Next Episode: ON
-        </button>
-        <button type="button" class="cat-chip nav-item" onclick="setScreenTimer(30)">
-          ⏳ Set 30-Min Timer
-        </button>
-        <button type="button" class="cat-chip nav-item" onclick="setScreenTimer(60)">
-          ⏳ Set 60-Min Timer
-        </button>
-        <button type="button" class="cat-chip nav-item" onclick="setScreenTimer(0)">
-          🚫 Clear Timer
-        </button>
-        <button type="button" class="cat-chip nav-item" onclick="restoreHiddenItems()">
-          ♻️ Restore Hidden (<span id="hiddenItemsCount">0</span>)
-        </button>
-      </div>
-    </section>
-
-
-    <section class="tester-panel" id="testerPanel">
-      <div class="parent-row">
-        <div>
-          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:var(--purple);">🧪 Two-Stage YouTube ID &amp; Language Tester (v28)</strong>
-          <p style="color:var(--muted); font-size:0.88rem; font-weight:700;">
-            Stage 1 audits remaining YouTube playlists/videos (short 11-char IDs, UU uploads, duplicates). Stage 2 probes live IFrame embed status and lets you tag AR / EN / Drop.
-          </p>
-        </div>
-        <div class="parent-controls">
-          <button type="button" class="cat-chip active nav-item" onclick="runEmbedProbeBatch()">▶️ Run Auto Embed Probe</button>
-          <button type="button" class="cat-chip nav-item" onclick="stopEmbedProbe()">⏹ Stop</button>
-          <button type="button" class="cat-chip nav-item" onclick="exportTesterJson()">📋 Copy JSON Report</button>
-          <button type="button" class="pill-btn nav-item" onclick="toggleTesterPanel()">✖ Close</button>
-        </div>
-      </div>
-      <div id="testerSummary" style="margin-top:10px; font-weight:800; color:var(--muted);"></div>
-      <div style="max-height:340px; overflow:auto; margin-top:10px;">
-        <table class="tester-table" id="testerTable">
-          <thead>
-            <tr>
-              <th>Show / Pack</th>
-              <th>Type &amp; ID</th>
-              <th>Static Audit</th>
-              <th>Live Probe</th>
-              <th>Manual Tag</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="testerTbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <div id="pinnedRows">
-      <section class="shelf-block" id="favoritesSection">
-        <div class="section-label">❤️ Pinned Favorites</div>
-        <div class="cw-strip" id="favoritesStrip"></div>
-      </section>
-      <section class="shelf-block" id="continueSection">
-        <div class="section-label">⏯️ Continue Watching</div>
-        <div class="cw-strip" id="continueStrip"></div>
-      </section>
-    </div>
-
-    <div class="category-bar" id="categoryBar"></div>
-    <div class="planet-bar" id="planetBar"></div>
     <div class="stats-bar" id="statsBar"></div>
     <main class="grid" id="mainGrid"></main>
   </div>
 
-  <!-- Multi-Season Episode Picker Modal -->
   <div class="overlay-modal" id="episodeModal">
     <div class="episode-sheet">
       <div class="sheet-header">
-        <div class="sheet-title-wrap">
-          <span class="sheet-emoji" id="sheetEmoji">🐙</span>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="sheet-emoji" id="sheetEmoji">🐗</span>
           <div>
             <h2 id="sheetTitle">Show Title</h2>
-            <p id="sheetSubtitle" style="color:var(--muted); font-weight:700;">Pick a season and episode</p>
+            <p id="sheetSubtitle" style="color:var(--muted); font-weight:700;">Pick an episode</p>
           </div>
         </div>
-        <button type="button" class="pill-btn nav-item" id="closeSheetBtn" onclick="closeEpisodeModal()">
-          ⬅️ Back to Library
-        </button>
+        <button type="button" class="pill-btn nav-item" onclick="closeEpisodeModal()">⬅️ Back</button>
       </div>
-      <div class="season-bar" id="seasonBar" style="display:none;"></div>
       <div class="episode-grid" id="episodeGrid"></div>
     </div>
   </div>
 
-  <!-- TV-Remote D-Pad PIN Pad Modal -->
-  <div class="overlay-modal" id="pinModal">
-    <div class="pin-card">
-      <h2 style="font-family:'Fredoka',sans-serif; font-size:1.6rem;">🔒 Parent PIN</h2>
-      <p style="color:var(--muted); font-weight:700; font-size:0.9rem;">Use remote arrows or tap numbers (Default: 1234)</p>
-      <div class="pin-dots" id="pinDots">••••</div>
-      <div class="pin-keypad">
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('1')">1</button>
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('2')">2</button>
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('3')">3</button>
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('4')">4</button>
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('5')">5</button>
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('6')">6</button>
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('7')">7</button>
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('8')">8</button>
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('9')">9</button>
-        <button type="button" class="pin-key nav-item" onclick="clearPinDigits()">Clear</button>
-        <button type="button" class="pin-key nav-item" onclick="pressPinDigit('0')">0</button>
-        <button type="button" class="pin-key nav-item" style="background:#ef4444; color:#fff;" onclick="closePinModal()">Exit</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Bedtime Lock Screen -->
-  <div class="overlay-modal" id="bedtimeModal" style="z-index:250;">
-    <div class="pin-card" style="max-width:460px;">
-      <div style="font-size:4rem; margin-bottom:10px;">😴🌙</div>
-      <h2 style="font-family:'Fredoka',sans-serif; font-size:1.9rem;">Time for a Break!</h2>
-      <p style="color:var(--muted); font-weight:700; margin:10px 0 22px;">WonderToon TV screen time is finished for now. Ask Mom or Dad to unlock more time.</p>
-      <button type="button" class="pill-btn nav-item" onclick="openParentModal()">🔒 Parent Unlock</button>
-    </div>
-  </div>
-
-
-  <!-- iOS Add to Home Screen Guide Modal -->
-  <div class="overlay-modal" id="iosGuideModal" style="z-index:220;">
-    <div class="pin-card" style="max-width:440px;">
-      <div style="font-size:3rem; margin-bottom:8px;">📲</div>
-      <h2 style="font-family:'Fredoka',sans-serif; font-size:1.5rem;">Install on iPhone / iPad</h2>
-      <p style="color:var(--muted); font-weight:700; margin:10px 0 18px; line-height:1.5;">
-        Apple Safari hides the automatic Install button. Tap <strong>Share</strong> (square with arrow) in Safari, then choose <strong>Add to Home Screen</strong> to launch WonderToon TV as a standalone icon.
-      </p>
-      <button type="button" class="pill-btn nav-item" onclick="closeIosGuide()">Got It</button>
-    </div>
-  </div>
-
-  <!-- Kid-Locked Fullscreen Theater -->
   <div id="theaterOverlay">
     <div id="theaterTopMask">
       <div id="playingLabel">Now Playing</div>
-      <a id="openArchiveDirectBtn" href="#" target="_blank" rel="noopener noreferrer" class="ctrl-btn nav-item" style="display:none; text-decoration:none; background:#0ea5e9; border-color:#38bdf8;">
-        🔗 Open Direct on Archive
-      </a>
-      <button type="button" class="ctrl-btn back-safe nav-item" id="exitTheaterBtn" onclick="closeTheater()">
-        ⬅️ Back to Cartoons
-      </button>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a id="openDirectBtn" href="#" target="_blank" rel="noopener noreferrer" class="ctrl-btn direct-link nav-item">🔗 Open Direct MP4</a>
+        <button type="button" class="ctrl-btn back-safe nav-item" id="exitTheaterBtn" onclick="closeTheater()">⬅️ Back to Library</button>
+      </div>
     </div>
-
-    <div id="streamLoaderPill">⏳ Connecting Stream...</div>
-
-    <div id="ytPlayerWrap" style="display:none;"></div>
-
-    <div id="kidGlassShield" onclick="togglePlayPause()" title="Kid-Safe Theater Shield Active"></div>
-
+    <div id="playerStage"></div>
     <div id="theaterBottomDock">
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-      <div class="dock-buttons">
-        <button type="button" class="ctrl-btn nav-item" id="rewindBtn" onclick="seekRelative(-10)">
-          ⏪ -10s
-        </button>
-        <button type="button" class="ctrl-btn play-main nav-item" id="playPauseBtn" onclick="togglePlayPause()">
-          ⏸️ Pause
-        </button>
-        <button type="button" class="ctrl-btn nav-item" id="forwardBtn" onclick="seekRelative(10)">
-          ⏩ +10s
-        </button>
-        <button type="button" class="ctrl-btn next-ep nav-item" id="nextEpisodeBtn" onclick="playNextEpisode()">
-          ⏭️ Next Episode
-        </button>
-        <button type="button" class="ctrl-btn next-ep nav-item" id="nextChannelBtn" style="display:none;" onclick="playNextLiveChannel()">
-          ⏭️ Next Channel
-        </button>
-      </div>
-    </div>
-
-    <div id="episodeCompleteOverlay">
-      <div style="font-size:4.2rem;">🎉🌟</div>
-      <h2 style="font-family:'Fredoka',sans-serif; font-size:2rem;">Great Episode!</h2>
-      <p style="color:#cbd5e1; max-width:440px; font-weight:700;">What would you like to watch next?</p>
-      <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
-        <button type="button" class="modal-btn primary nav-item" id="completeNextBtn" onclick="playNextEpisode()">
-          ⏭️ Next Episode
-        </button>
-        <button type="button" class="modal-btn nav-item" onclick="replayCurrentEpisode()">
-          🔄 Watch Again
-        </button>
-        <button type="button" class="modal-btn nav-item" onclick="closeTheater()">
-          🍿 Pick Another Show
-        </button>
-      </div>
-    </div>
-
-    <div id="streamNotice">
-      <div style="font-size:3.5rem;">🛸</div>
-      <h2 id="noticeTitle" style="font-family:'Fredoka',sans-serif; font-size:1.8rem;">Episode Unavailable</h2>
-      <p id="noticeDesc" style="color:#cbd5e1; max-width:480px;">This item didn't start within 18 seconds. Tap below to try another episode or cartoon.</p>
-      <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
-        <button type="button" class="modal-btn primary nav-item" id="keepWatchingNoticeBtn" onclick="dismissStreamNotice()">▶️ Close Notice &amp; Keep Watching</button>
-        <button type="button" class="modal-btn nav-item" onclick="playNextEpisode()">⏭️ Try Next</button>
-        <button type="button" class="modal-btn nav-item" onclick="surpriseMe()">✨ Random Cartoon</button>
-        <button type="button" class="modal-btn nav-item" onclick="closeTheater()">⬅️ Back to List</button>
-      </div>
+      <button type="button" class="ctrl-btn nav-item" id="rewindBtn" onclick="seekVideo(-10)">⏪ -10s</button>
+      <button type="button" class="ctrl-btn nav-item" id="playPauseBtn" onclick="toggleVideo()">⏸️ Pause</button>
+      <button type="button" class="ctrl-btn nav-item" id="forwardBtn" onclick="seekVideo(10)">⏩ +10s</button>
+      <button type="button" class="ctrl-btn next-ep nav-item" id="nextEpBtn" style="display:none;" onclick="playNextDirectEpisode()">⏭️ Next Episode</button>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // VERIFIED YOUTUBE PLAYLISTS (v12)
-    // =========================================================================
-    // =========================================================================
-    // MASTER VERIFIED PLAYLISTS & MARATHON VIDEO IDs (WonderToon TV v23)
-    // =========================================================================
-
-    // --- Proven Working Anchors (from v20 & indexold6.html) ---
-    const OCTONAUTS_VERIFIED_PLAYLIST = "PL0x0AiXfSE89lCDJ44XqCpAfYjU5FFA7I";
-    const OCTONAUTS_OLD6_PLAYLIST = "PL9352431B97A17471";
-    const DANIA_MBC3_PLAYLIST = "PL-r7gU2pjmdR4tuqB-854K-TNFXtrvkCY";
-
-    // --- Arabic Cartoon & Anime Playlists (Clean Master + v20 + indexold6) ---
-    const MANSOUR_MAIN_PLAYLIST = "PL5Ta9QG_u_Uee-qpOVzbt5CXQESJfmt2o";
-    const MANSOUR_FULL_PLAYLIST = "PLZ6olwYTEXEzBG8rGwGrUthG_gVoOStwv";
-    const MANSOUR_BTS_PLAYLIST = "PLrEO7bVLqAMvmHuSd5ttBaq7VGce6uV64";
-
-    const MASHA_AR_MAIN_PLAYLIST = "PLIjG_rA4zcnkEIuatSdbFMPFG9lAvrsVq";
-    const MASHA_SPACETOON_PLAYLIST = "PLbwI0LE0f2MFi-74MXmYYyDVGfxfxMMk7";
-    const MASHA_SONGS_AR_PLAYLIST = "PLIjG_rA4zcnlFZ49yurh90pGM-pyzFRyx";
-    const MASHA_TALES_AR_PLAYLIST = "PLIjG_rA4zcnmkiIqmX217fiOFsLYVsYUF";
-    const MASHA_COMP_PLAYLIST = "PLuOzgFw6w0dJSsBr9MX-XyjpLcjo7WOum";
-    const MASHA_EN_OLD6_PLAYLIST = "PL-yqdhzdKqQRAm93SDGOtPK8KIe2QZQTO";
-    const MASHA_UPLOADS_PLAYLIST = "UUu59yAFE8fM0sVNTipR4edw";
-
-    const ADNAN_LINA_MAIN_PLAYLIST = "PLOGBomZN5t3mJKA00rQhX5NUXQ90t8UI4";
-    const ADNAN_LINA_CM1_PLAYLIST = "PL5NqrWNO5Ctsz_2ZRllPfKTAseoyQWXgY";
-    const ADNAN_LINA_CM2_PLAYLIST = "PLDW9Dw3ICOIMJz0xlJ6BcdmcNYt5GZgjW";
-    const ADNAN_LINA_A_PLAYLIST = "PLF35693114A3B88D3";
-    const ADNAN_LINA_B_PLAYLIST = "PLSi_jJpJHUcLj-n9X75f1cdC5lV5eO3DR";
-    const ADNAN_LINA_C_PLAYLIST = "PL9T7zmnJI0l52g6O-E72yhoG_Ul_inyCQ";
-
-    const SHAUN_S1_PLAYLIST = "PL75WpgEj_KA2H_6ctlw4nDljtTmg88a9v";
-    const SHAUN_S2_PLAYLIST = "PL75WpgEj_KA0emeCJPhXLLX6KZemHxGgR";
-    const SHAUN_S3_PLAYLIST = "PL75WpgEj_KA1C211qFOrszY6PCQngFwqp";
-    const SHAUN_OLD6_PLAYLIST = "PL7778149574919372";
-
-    const CONAN_AR_PLAYLIST = "PLZhqjp6svnPVzO8URKQJ-WUpWrF1QKbMP";
-    const HEIDI_AR_PLAYLIST = "PLK00qm6eGFoI";
-    const NOBLE_BOY_AR_PLAYLIST = "PLSUGSkE3c18KM703QbBWYLTTpOe_9rQjS";
-    const ROSIE_AR_PLAYLIST = "PLw_nS0jRO9hOYpeC1Iq8IbenE34OPwdU1";
-    const BABYBUS_KIKI_AR_PLAYLIST = "PLcKahvoRGlQbqg-3Bb8UD6AeEvDjjkMMf";
-    const ARABIC_SONGS_SALAM_PLAYLIST = "PLm1WqxbDXbNBeDfjgZSGZB3-dbd7RgdBX";
-
-    const MARUKO_AR_PLAYLIST = "PLf91noTD_kBixSGtlPQPXFUlBUNVdzSzN";
-    const CAPTAIN_MAJID_PLAYLIST = "PLZ-CdRG36aUQ4iZuv-Ki8-GmD0-uBhV98";
-    const MAJID_69_71_PLAYLIST = "PLGf3dZ4dWIwQ";
-    const AHD_ALASDIQA_PLAYLIST = "PLW-MSW6Q2s9MY1ed7qQv2Z55DES9hKOLr";
-    const SPACETOON_35_PLAYLIST = "PLCco0aLUrxLc";
-    const ARABIC_MOVIES_COMP_PLAYLIST = "PLiD8lF_fbH3oxWYUudNsMeL0yQ23fjTgk";
-    const MORPHLE_AR_PLAYLIST = "PLjHz40fQU3nFuVpol9v7j5MAYRZkx7Nd1";
-    const ARABIC_EDUCATIONAL_PLAYLIST = "PL9ojgcr3nIPsElvFmHFH_TR5t0Ll0hcM1";
-    const ARABIC_CARTOONS_MIX_PLAYLIST = "PLix8BTWUobeJARgN6riu60AbuNb1LsZQH";
-    const CARTOON_2026_PLAYLIST = "PL7UmGoeiL1Hn3uNTOXlR7KdjBQ0ndPDLp";
-    const TOM_JERRY_AR_1_PLAYLIST = "PL2YRPl6sbZcKxGtwsDX6GfLnjkdxz_4M7";
-    const TOM_JERRY_AR_2_PLAYLIST = "PLVb6ko7mMnrdD4zvhMu21DwZPkreVvBE3";
-    const TOM_JERRY_AR_3_PLAYLIST = "PLYX9e9usJFsHIuLh43GOGhvifUVYTHw1R";
-    const SPONGEBOB_AR_1_PLAYLIST = "PL7f06opQMwsQ0J0wJGHvwh7T964kIvWB3";
-    const SPONGEBOB_AR_2_PLAYLIST = "PLSOcmsQte5NITLcDpPqPZ-YJxxHenmyc8";
-    const ANIME_ADVENTURE_AR_1_PLAYLIST = "PLwKA-5W4OWi9n71SKj6UaiDw8O_KqHXAN";
-    const ANIME_ADVENTURE_AR_2_PLAYLIST = "PL1DCSaPrJXUP6qYdZLNAAwuc5YV94Ne8r";
-    const ANIME_ADVENTURE_AR_3_PLAYLIST = "PLBNPWqdpI84AcnhplmInopE_qXJNF643e";
-
-    // --- English Cartoon & Educational Playlists (Clean Master) ---
-    const BLUEY_S3_PLAYLIST = "PLbtUQWldWkKhLENVVZgr135L0aCnpVIbz";
-    const BLUEY_S2_PLAYLIST = "PLbtUQWldWkKjO6WEK3M5L7v9RL_5goFvK";
-    const BLUEY_ULTIMATE_PLAYLIST = "PLbtUQWldWkKj2rTmU2NKaH-ISIa--78oq";
-    const BLUEY_STUDIOS_PLAYLIST = "PLtUPx6YBVQgkdTj3cihTBOkKCLtQzG0Ms";
-    const BLUEY_S1_4_PLAYLIST = "PLkBxbIahzjsFGYTbtTwMlNadlNc3kpqNL";
-
-    const PAW_S1_PLAYLIST = "PLU1E9f2XmDpZtjGQmtokqmq107Qij8Kma";
-    const PAW_COMPLETE_PLAYLIST = "PLLIU9nFd9IrH5tlBIak9GHLq6RZ5XR580";
-    const PAW_ALL_PLAYLIST = "PL4lrC7Cw9UsprWXh2pf7kq3h954YgE5Bi";
-    const PAW_JET_PLAYLIST = "PLJu_M255Um8oxKDxF5RuvuH2Z57wfbicJ";
-    const PAW_1HR_PLAYLIST = "PLAt4puI5Xewg";
-
-    const SPONGEBOB_EN_A_PLAYLIST = "PLZliIVCVChXw";
-    const SPONGEBOB_EN_B_PLAYLIST = "PLYrw9sLPCoXU";
-    const SPONGEBOB_S4_PLAYLIST = "PLY9FHf9HPgdc";
-    const SPONGEBOB_S1_PLAYLIST = "PLtsZNmz4RGOW6sWdRIq93esW4N-uilQt2";
-    const SPONGEBOB_S3_PLAYLIST = "PLpsOhwH8agOVHOIEp9Tm_uMisSkitOTv7";
-
-    const LITTLE_BEAR_PLAYLIST = "PL74xflqy0ma87hLDtQl06YtQYCm4kcuju";
-    const JUNGLE_BOOK_PLAYLIST = "PL51JScfFH33_IuE2Zb8VPoma6LjYMLziN";
-    const MAISY_MOUSE_PLAYLIST = "PL2syiPwjmIEVIQRsW6KyPnAyc2ryq72CT";
-    const NUMBERBLOCKS_UPLOADS_PLAYLIST = "UUPlwvN0w4qFSP1FllALB92w";
-    const ROBIN_HOOD_PLAYLIST = "PL7V55O8TjJ67etJQ3KTcO4x3VtvR2FLCo";
-    const WB_CARTOONS_PLAYLIST = "PLZlIsN9qHBckIRIvPpIW8kgihG5WMhiBH";
-    const MARVO_FUNNY_PLAYLIST = "PLhHrDJBI6En04mWVWVsylQXDL2ddpuLLy";
-    const MARVO_BIRDS_PLAYLIST = "PLhHrDJBI6En1p4qOFsHJ-ym7a5GTUDILi";
-    const TOONS_WORLD_PLAYLIST = "PLDHvXdUJFzjg";
-    const PINKFONG_WONDERSTAR_PLAYLIST = "PLQiKLJnked44_t_hAlsibxJbnERjCvI4p";
-    const TELEBOM_KIDS_PLAYLIST = "PLumg5p_HixQY9aAdz4ao59yALf47_yK9l";
-    const LILLA_TRAIN_PLAYLIST = "PLKdEifzyg_mhbvd_Bdy5FVbim9JLnCf69";
-    const WONDER_TOON_EP_PLAYLIST = "PLGpzwQHUjAe0";
-    const SNOW_SEVEN_PLAYLIST = "PLQjpYHYEkVDmstVfHIa-c8WhDvupXDG3B";
-    const DISNEY_SONGS_PLAYLIST = "PLTVRe9aECZ6eFMc7LUtXta79M-kq8hCM8";
-    const KIDS_MOVIE_SONGS_PLAYLIST = "PLw-VjHDlEOgsUrmrm3961nTbBGXgNxMVh";
-    const KIDS_MARATHON_EN_PLAYLIST = "PLMsusegZxPSE";
-    const LILY_MAX_EN_PLAYLIST = "PLAPBoNpz7J4g";
-    const ELEPANT_EN_PLAYLIST = "PLn0_688vuoDAnFw0pNfYqxF3eNzM809Ih";
-
-    // --- English Long-Form Compilation Video IDs (v=) ---
-    const VID_LOONEY_TUNES_12H = "KUwZP4dA6MU";
-    const VID_PHINEAS_FERB_10H = "S6vTpKRvm2w";
-    const VID_DUCKTALES_9H = "Iv59e3QopC4";
-    const VID_SPONGEBOB_4H = "8B8jplhrlso";
-    const VID_WE_BARE_BEARS_2H = "boOzKLyomJo";
-    const VID_SPIDEY_FRIENDS_2H = "lBdbttgfmRw";
-    const VID_PAW_RESCUE_WHEELS_2H = "gbsgbcd_-2U";
-    const VID_PAW_BEDTIME_3H = "effKiMKHFBk";
-    const VID_TELETUBBIES_2H = "zXfzzxH1q8o";
-    const VID_GUMBALL_3H = "WzkkzMmhULk";
-    const VID_BLUEY_S1_3_2H = "aP-qKaig84M";
-    const VID_BLUEY_ULTIMATE_2H = "Zr4c34VAKbk";
-    const VID_MICKEY_MIXED_UP_14H = "p7rdqG8ZzK0";
-    const VID_BLIPPI_PLANETS_2H = "NXzbZgt_7Xc";
-    const VID_DORA_MARATHON_2H = "gGslvfeQocU";
-    const VID_FIXIES_MATH_1H = "ea0UYsoApvc";
-    const VID_BOOBA_BIOLOGY_1H = "QXq7iIXPeCU";
-
-    const BASE_SHOWS = [
-      // ==================== PROVEN WORKING ANCHORS ====================
+    const STORAGE_KEY = "wondertoon_state_v30";
+    const DIRECT_MP4_SHOWS = [
       {
-        id: "octonauts-en",
-        title: "Octonauts • Full Episodes",
-        subtitle: "Captain Barnacles, Kwazii & Peso Ocean Rescues",
-        emoji: "🐙",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #0284c7, #06b6d4)",
-        seasons: [
-          { name: "Main Episodes (1–148)", playlistId: OCTONAUTS_VERIFIED_PLAYLIST, startIndex: 0, count: 148 },
-          { name: "Classic Pack (1–50)", playlistId: OCTONAUTS_OLD6_PLAYLIST, startIndex: 0, count: 50 }
-        ]
-      },
-      {
-        id: "dania-mbc3",
-        title: "\u2067كرتون دانية\u2069 • Dania (MBC3)",
-        subtitle: "مغامرات دانية وعزوز الممتعة",
-        emoji: "🎀",
-        age: "Ages 6+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "arabic",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #d946ef, #f43f5e)",
-        seasons: [
-          { name: "Dania Episodes (1–30)", playlistId: DANIA_MBC3_PLAYLIST, startIndex: 0, count: 30 }
-        ]
-      },
-
-      // ==================== ARABIC CARTOONS (CLEAN MASTER + VERIFIED) ====================
-      {
-        id: "mansour",
-        title: "\u2067مغامرات منصور\u2069 • Mansour",
-        subtitle: "مغامرات منصور وأصدقائه الكاملة",
-        emoji: "🚀",
-        age: "Ages 5+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "arabic",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #0284c7, #38bdf8)",
-        seasons: [
-          { name: "Full Episodes (1–30)", playlistId: MANSOUR_FULL_PLAYLIST, startIndex: 0, count: 30 },
-          { name: "Mansour Series (1–25)", playlistId: MANSOUR_MAIN_PLAYLIST, startIndex: 0, count: 25 },
-          { name: "Behind the Scenes (1–15)", playlistId: MANSOUR_BTS_PLAYLIST, startIndex: 0, count: 15 }
-        ]
-      },
-      {
-        id: "masha-ar",
-        title: "\u2067ماشا والدب\u2069 • Masha & The Bear (AR)",
-        subtitle: "حلقات وتجميعات ماشا والدب بالعربية وسبيستون",
-        emoji: "👧🏼",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "arabic",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #ec4899, #f59e0b)",
-        seasons: [
-          { name: "Arabic Episodes (1–28)", playlistId: MASHA_AR_MAIN_PLAYLIST, startIndex: 0, count: 28 },
-          { name: "Spacetoon Pack (1–10)", playlistId: MASHA_SPACETOON_PLAYLIST, startIndex: 0, count: 10 },
-          { name: "Arabic Compilations (1–20)", playlistId: MASHA_COMP_PLAYLIST, startIndex: 0, count: 20 },
-          { name: "Masha Tales (1–25)", playlistId: MASHA_TALES_AR_PLAYLIST, startIndex: 0, count: 25 }
-        ]
-      },
-      {
-        id: "shaun-ar",
-        title: "\u2067شون ذا شيب\u2069 • Shaun the Sheep",
-        subtitle: "مغامرات الخروف شون المضحكة",
-        emoji: "🐑",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "All Ages",
-        category: "arabic",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #16a34a, #84cc16)",
-        seasons: [
-          { name: "Season 1 (1–30)", playlistId: SHAUN_S1_PLAYLIST, startIndex: 0, count: 30 },
-          { name: "Season 2 (1–30)", playlistId: SHAUN_S2_PLAYLIST, startIndex: 0, count: 30 },
-          { name: "Season 3 (1–26)", playlistId: SHAUN_S3_PLAYLIST, startIndex: 0, count: 26 },
-          { name: "Classic Mix (1–40)", playlistId: SHAUN_OLD6_PLAYLIST, startIndex: 0, count: 40 }
-        ]
-      },
-      {
-        id: "rosie-ar",
-        title: "\u2067الدنيا روزي\u2069 • Everything's Rosie (AR)",
-        subtitle: "حلقات الدنيا روزي الكاملة بالعربية",
-        emoji: "🌷",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "arabic",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #f43f5e, #ec4899)",
-        seasons: [
-          { name: "Full Arabic Episodes (1–30)", playlistId: ROSIE_AR_PLAYLIST, startIndex: 0, count: 30 }
-        ]
-      },
-      {
-        id: "noble-boy-ar",
-        title: "\u2067الفتى النبيل\u2069 • Little Lord Fauntleroy",
-        subtitle: "كرتون الفتى النبيل كامل بالترتيب",
-        emoji: "🎩",
-        age: "Ages 5+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "anime",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #6366f1, #8b5cf6)",
-        seasons: [
-          { name: "Complete Ordered Series (1–43)", playlistId: NOBLE_BOY_AR_PLAYLIST, startIndex: 0, count: 43 }
-        ]
-      },
-      {
-        id: "detective-conan-ar",
-        title: "\u2067المحقق كونان\u2069 • Detective Conan (AR)",
-        subtitle: "ألغاز ومغامرات المحقق كونان بالعربية",
-        emoji: "🕵️",
-        age: "Ages 7+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "anime",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #1e3a8a, #3b82f6)",
-        seasons: [
-          { name: "Arabic Episodes (1–40)", playlistId: CONAN_AR_PLAYLIST, startIndex: 0, count: 40 }
-        ]
-      },
-      {
-        id: "babybus-kiki-ar",
-        title: "\u2067بيبي باص: كيكي وميوميو\u2069 • BabyBus Arabic",
-        subtitle: "كرتون وأغاني أطفال ورسوم متحركة بالعربية",
-        emoji: "🐼",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "educational",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #10b981, #38bdf8)",
-        seasons: [
-          { name: "Cartoons & Songs (1–35)", playlistId: BABYBUS_KIKI_AR_PLAYLIST, startIndex: 0, count: 35 }
-        ]
-      },
-      {
-        id: "morphle-ar",
-        title: "\u2067مورفل وميلا بالعربي\u2069 • Morphle Arabic",
-        subtitle: "حلقات وقصص كرتون مورفل السحري بالعربية",
-        emoji: "🪄",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "arabic",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #ec4899, #38bdf8)",
-        seasons: [
-          { name: "Arabic Episodes (1–25)", playlistId: MORPHLE_AR_PLAYLIST, startIndex: 0, count: 25 }
-        ]
-      },
-      {
-        id: "captain-tsubasa",
-        title: "\u2067كابتن ماجد\u2069 • Captain Tsubasa",
-        subtitle: "مغامرات كابتن ماجد وكرة القدم",
-        emoji: "⚽",
-        age: "Ages 6+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "anime",
-        planet: "sports",
-        gradient: "linear-gradient(135deg, #16a34a, #0ea5e9)",
-        seasons: [
-          { name: "Episodes 1–25", playlistId: CAPTAIN_MAJID_PLAYLIST, startIndex: 0, count: 25 }
-        ]
-      },
-      {
-        id: "chibi-maruko",
-        title: "\u2067ماروكو الصغيرة\u2069 • Chibi Maruko-chan",
-        subtitle: "يوميات ماروكو العائلية المضحكة",
-        emoji: "🌸",
-        age: "Ages 5+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "anime",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #fb7185, #fda4af)",
-        seasons: [
-          { name: "Episodes 1–73", playlistId: MARUKO_AR_PLAYLIST, startIndex: 0, count: 73 }
-        ]
-      },
-      {
-        id: "ahd-alasdiqa",
-        title: "\u2067عهد الأصدقاء\u2069 • Romeo's Blue Skies",
-        subtitle: "مجموعة حلقات عهد الأصدقاء",
-        emoji: "🧣",
-        age: "Ages 6+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "anime",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #1d4ed8, #38bdf8)",
-        seasons: [
-          { name: "Episodes & Clips (1–33)", playlistId: AHD_ALASDIQA_PLAYLIST, startIndex: 0, count: 33 }
-        ]
-      },
-      {
-        id: "tom-jerry-ar",
-        title: "\u2067توم وجيري بالعربي\u2069 • Tom & Jerry (AR)",
-        subtitle: "حلقات ومقاطع توم وجيري وكرتون منوع",
-        emoji: "🐱",
-        age: "Ages 3+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "arabic",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #f97316, #ef4444)",
-        seasons: [
-          { name: "Collection A (1–15)", playlistId: TOM_JERRY_AR_1_PLAYLIST, startIndex: 0, count: 15 },
-          { name: "Collection B (1–20)", playlistId: TOM_JERRY_AR_2_PLAYLIST, startIndex: 0, count: 20 },
-          { name: "Collection C (1–20)", playlistId: TOM_JERRY_AR_3_PLAYLIST, startIndex: 0, count: 20 }
-        ]
-      },
-      {
-        id: "spongebob-ar",
-        title: "\u2067سبونج بوب بالعربي\u2069 • SpongeBob (AR)",
-        subtitle: "حلقات ومقاطع سبونج بوب وكرتون عربي",
-        emoji: "🧽",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "arabic",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #facc15, #0ea5e9)",
-        seasons: [
-          { name: "Pack 1 (1–20)", playlistId: SPONGEBOB_AR_1_PLAYLIST, startIndex: 0, count: 20 },
-          { name: "Pack 2 (1–20)", playlistId: SPONGEBOB_AR_2_PLAYLIST, startIndex: 0, count: 20 }
-        ]
-      },
-      {
-        id: "spacetoon-compilations",
-        title: "\u2067منوعات سبيستون وكرتون عربي\u2069 • Spacetoon Mix",
-        subtitle: "مقاطع وحلقات منوعة من الكرتون والأنمي العربي",
-        emoji: "🪐",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "AR",
-        category: "arabic",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #7c3aed, #ec4899)",
-        seasons: [
-          { name: "Arabic Cartoons & Movies (1–25)", playlistId: ARABIC_MOVIES_COMP_PLAYLIST, startIndex: 0, count: 25 },
-          { name: "Educational & Kids (1–20)", playlistId: ARABIC_EDUCATIONAL_PLAYLIST, startIndex: 0, count: 20 },
-          { name: "Cartoons & Stories (1–20)", playlistId: ARABIC_CARTOONS_MIX_PLAYLIST, startIndex: 0, count: 20 },
-          { name: "New Kids Cartoons (1–20)", playlistId: CARTOON_2026_PLAYLIST, startIndex: 0, count: 20 }
-        ]
-      },
-      {
-        id: "anime-adventure-ar",
-        title: "\u2067أنمي ومغامرات بالعربي\u2069 • Anime Adventure",
-        subtitle: "حلقات ومقاطع أنمي ومغامرات متنوعة",
-        emoji: "⚔️",
-        age: "Ages 6+",
-        toddlerSafe: false,
-        lang: "AR",
-        category: "anime",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #6366f1, #ec4899)",
-        seasons: [
-          { name: "Adventure Pack 1 (1–20)", playlistId: ANIME_ADVENTURE_AR_1_PLAYLIST, startIndex: 0, count: 20 },
-          { name: "Adventure Pack 2 (1–20)", playlistId: ANIME_ADVENTURE_AR_2_PLAYLIST, startIndex: 0, count: 20 },
-          { name: "Adventure Pack 3 (1–20)", playlistId: ANIME_ADVENTURE_AR_3_PLAYLIST, startIndex: 0, count: 20 }
-        ]
-      },
-
-      // ==================== ENGLISH CARTOONS (CLEAN MASTER) ====================
-      {
-        id: "bluey-official",
-        title: "Bluey • Official Episodes & Collections",
-        subtitle: "Bluey, Bingo, Bandit & Chilli Family Adventures",
-        emoji: "🐶",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #38bdf8, #6366f1)",
-        seasons: [
-          { name: "Season 3 Official (1–35)", playlistId: BLUEY_S3_PLAYLIST, startIndex: 0, count: 35 },
-          { name: "Season 2 Official (1–35)", playlistId: BLUEY_S2_PLAYLIST, startIndex: 0, count: 35 },
-          { name: "Ultimate Bluey Fun (1–30)", playlistId: BLUEY_ULTIMATE_PLAYLIST, startIndex: 0, count: 30 },
-          { name: "Blue Studios Full (1–30)", playlistId: BLUEY_STUDIOS_PLAYLIST, startIndex: 0, count: 30 },
-          { name: "Seasons 1–4 Collection (1–40)", playlistId: BLUEY_S1_4_PLAYLIST, startIndex: 0, count: 40 }
-        ]
-      },
-      {
-        id: "paw-patrol-en",
-        title: "PAW Patrol • Full Episodes & Rescues",
-        subtitle: "Chase, Marshall, Skye & Rubble to the Rescue!",
-        emoji: "🐾",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #ef4444, #2563eb)",
-        seasons: [
-          { name: "Season 1 Official (1–26)", playlistId: PAW_S1_PLAYLIST, startIndex: 0, count: 26 },
-          { name: "Complete Seasons A (1–30)", playlistId: PAW_COMPLETE_PLAYLIST, startIndex: 0, count: 30 },
-          { name: "Complete Seasons B (1–30)", playlistId: PAW_ALL_PLAYLIST, startIndex: 0, count: 30 },
-          { name: "Jet To The Rescue (1–15)", playlistId: PAW_JET_PLAYLIST, startIndex: 0, count: 15 }
-        ]
-      },
-      {
-        id: "spongebob-en",
-        title: "SpongeBob SquarePants • Full Episodes",
-        subtitle: "Bikini Bottom Adventures with SpongeBob & Patrick",
-        emoji: "🍍",
-        age: "Ages 5+",
-        toddlerSafe: false,
-        lang: "EN",
-        category: "western",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #eab308, #0284c7)",
-        seasons: [
-          { name: "Season 1 (1–20)", playlistId: SPONGEBOB_S1_PLAYLIST, startIndex: 0, count: 20 },
-          { name: "Season 3 (1–20)", playlistId: SPONGEBOB_S3_PLAYLIST, startIndex: 0, count: 20 }
-        ]
-      },
-      {
-        id: "masha-en",
-        title: "Masha and the Bear (English)",
-        subtitle: "English Episodes & Official Channel Uploads",
-        emoji: "🐻",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #f43f5e, #fb923c)",
-        seasons: [
-          { name: "English Seasons (1–50)", playlistId: MASHA_EN_OLD6_PLAYLIST, startIndex: 0, count: 50 }
-        ]
-      },
-      {
-        id: "little-bear-en",
-        title: "Little Bear • Official All Episodes",
-        subtitle: "Calm, gentle classic forest stories for bedtime & toddlers",
-        emoji: "🧸",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #b45309, #f59e0b)",
-        seasons: [
-          { name: "All Official Episodes (1–40)", playlistId: LITTLE_BEAR_PLAYLIST, startIndex: 0, count: 40 }
-        ]
-      },
-      {
-        id: "maisy-mouse-en",
-        title: "Maisy Mouse • Official Cartoons",
-        subtitle: "Bright colors & gentle toddler adventures",
-        emoji: "🐭",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #ef4444, #facc15)",
-        seasons: [
-          { name: "Official Episodes (1–30)", playlistId: MAISY_MOUSE_PLAYLIST, startIndex: 0, count: 30 }
-        ]
-      },
-      {
-        id: "jungle-book-en",
-        title: "The Jungle Book (HD Animated Series)",
-        subtitle: "Mowgli, Baloo & Bagheera Jungle Adventures",
-        emoji: "🌴",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #15803d, #ca8a04)",
-        seasons: [
-          { name: "Season 1 HD (1–35)", playlistId: JUNGLE_BOOK_PLAYLIST, startIndex: 0, count: 35 }
-        ]
-      },
-      {
-        id: "robin-hood-en",
-        title: "Robin Hood • Animated Compilations",
-        subtitle: "Sherwood Forest adventures & hero stories",
-        emoji: "🏹",
-        age: "Ages 5+",
-        toddlerSafe: false,
-        lang: "EN",
-        category: "western",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #059669, #10b981)",
-        seasons: [
-          { name: "Compilations (1–25)", playlistId: ROBIN_HOOD_PLAYLIST, startIndex: 0, count: 25 }
-        ]
-      },
-      {
-        id: "wb-cartoon-cartoons",
-        title: "Warner Bros. Cartoon Cartoons & Toons",
-        subtitle: "Classic animated shorts, Marvo & Toons World",
-        emoji: "🎞️",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #475569, #3b82f6)",
-        seasons: [
-          { name: "Warner Bros. TV (1–25)", playlistId: WB_CARTOONS_PLAYLIST, startIndex: 0, count: 25 },
-          { name: "Funny Toons (1–20)", playlistId: MARVO_FUNNY_PLAYLIST, startIndex: 0, count: 20 },
-          { name: "Bird Cartoons (1–15)", playlistId: MARVO_BIRDS_PLAYLIST, startIndex: 0, count: 15 },
-          { name: "Snow & Seven 3D (1–15)", playlistId: SNOW_SEVEN_PLAYLIST, startIndex: 0, count: 15 }
-        ]
-      },
-      {
-        id: "kids-marathons-en",
-        title: "Kids Cartoon Marathons & Stories (EN)",
-        subtitle: "Full cartoon marathons, Lily & Max & ElePant tales",
-        emoji: "🐘",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "western",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #14b8a6, #3b82f6)",
-        seasons: [
-          { name: "ElePant Tales (1–2)", playlistId: ELEPANT_EN_PLAYLIST, startIndex: 0, count: 2 }
-        ]
-      },
-
-      // ==================== EDUCATIONAL ANIMATED ====================
-      {
-        id: "pinkfong-wonderstar",
-        title: "Pinkfong Wonderstar & TeleBom Kids",
-        subtitle: "Toddler songs, animal adventures & learning stories",
-        emoji: "🌟",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN",
-        category: "educational",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-        seasons: [
-          { name: "Pinkfong Wonderstar (1–25)", playlistId: PINKFONG_WONDERSTAR_PLAYLIST, startIndex: 0, count: 25 },
-          { name: "TeleBom Kids 0+ (1–25)", playlistId: TELEBOM_KIDS_PLAYLIST, startIndex: 0, count: 25 },
-          { name: "Lilla's Train Tunes (1–20)", playlistId: LILLA_TRAIN_PLAYLIST, startIndex: 0, count: 20 }
-        ]
-      },
-
-      // ==================== LONG-FORM COMPILATION MARATHONS (STANDALONE v=) ====================
-      {
-        id: "mega-marathons-disney",
-        title: "Disney & Cartoon Network Mega Marathons (2–14 Hrs)",
-        subtitle: "Phineas & Ferb (10h), DuckTales (9h), Mickey (14h), Gumball (3h), We Bare Bears (2h) & Spidey (2h)",
-        emoji: "🏰",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "EN • MEGA",
-        category: "western",
-        planet: "action",
-        gradient: "linear-gradient(135deg, #2563eb, #9333ea)",
-        seasons: [
-          {
-            name: "Disney & CN Full-Season Marathons",
-            items: [
-              { title: "Mickey Mouse Mixed-Up Adventures S1 (14h 31m)", videoId: VID_MICKEY_MIXED_UP_14H, toddlerSafe: true },
-              { title: "Phineas and Ferb Season 1 Full (9h 45m)", videoId: VID_PHINEAS_FERB_10H, toddlerSafe: false },
-              { title: "DuckTales Season 1 Full (9h 19m)", videoId: VID_DUCKTALES_9H, toddlerSafe: false },
-              { title: "Gumball 3-Hour Binge Marathon (3h 08m)", videoId: VID_GUMBALL_3H, toddlerSafe: false },
-              { title: "Spidey and his Amazing Friends S1 (2h 27m)", videoId: VID_SPIDEY_FRIENDS_2H, toddlerSafe: true },
-              { title: "We Bare Bears Every Episode S1 (2h 03m)", videoId: VID_WE_BARE_BEARS_2H, toddlerSafe: false }
-            ]
-          }
-        ]
-      },
-      {
-        id: "mega-marathons-nick-bluey",
-        title: "Bluey, PAW Patrol & SpongeBob 2–4 Hr Marathons",
-        subtitle: "Long non-stop compilations from Official Bluey, Nick Jr. & SpongeBob",
-        emoji: "🎬",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN • MEGA",
-        category: "western",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #0ea5e9, #f97316)",
-        seasons: [
-          {
-            name: "Official 2–4 Hour Marathons",
-            items: [
-              { title: "Bluey Ultimate 18 Full Episodes (2h 07m)", videoId: VID_BLUEY_ULTIMATE_2H, toddlerSafe: true },
-              { title: "Bluey Seasons 1–3 Collection (1h 55m)", videoId: VID_BLUEY_S1_3_2H, toddlerSafe: true },
-              { title: "PAW Patrol Bedtime & Sports Rescue (3h 31m)", videoId: VID_PAW_BEDTIME_3H, toddlerSafe: true },
-              { title: "PAW Patrol Rescue Wheels #7 (1h 59m)", videoId: VID_PAW_RESCUE_WHEELS_2H, toddlerSafe: true },
-              { title: "SpongeBob Classic 240-Min Marathon (3h 50m)", videoId: VID_SPONGEBOB_4H, toddlerSafe: false }
-            ]
-          }
-        ]
-      },
-      {
-        id: "mega-marathons-classics-learning",
-        title: "Looney Tunes 12Hr, Dora, Teletubbies & Learning Marathons",
-        subtitle: "Looney Tunes 118 Episodes (12h), Dora (2h), Teletubbies (2h), Fixies Math, Blippi & Booba",
-        emoji: "🐰",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN • MEGA",
-        category: "educational",
-        planet: "bonbon",
-        gradient: "linear-gradient(135deg, #10b981, #eab308)",
-        seasons: [
-          {
-            name: "Classic & Educational Marathons",
-            items: [
-              { title: "Looney Tunes MEGA 118 Episodes 4K (12h 00m)", videoId: VID_LOONEY_TUNES_12H, toddlerSafe: true },
-              { title: "Teletubbies 2-Hour Compilation (2h 14m)", videoId: VID_TELETUBBIES_2H, toddlerSafe: true },
-              { title: "Blippi Wonders: Talking Planets (2h 03m)", videoId: VID_BLIPPI_PLANETS_2H, toddlerSafe: true },
-              { title: "Dora Full Episodes 5-Episode Marathon (1h 32m)", videoId: VID_DORA_MARATHON_2H, toddlerSafe: true },
-              { title: "The Fixies: Multiplication & Math (1h 18m)", videoId: VID_FIXIES_MATH_1H, toddlerSafe: true },
-              { title: "Booba Biology Cabinet Compilation (1h 11m)", videoId: VID_BOOBA_BIOLOGY_1H, toddlerSafe: true }
-            ]
-          }
-        ]
-      }
-    ];
-
-    // =========================================================================
-    // CARTOON SONGS & MUSICAL DECKS (CLEAN MASTER)
-    // =========================================================================
-    const CARTOON_SONG_DECKS = [
-      {
-        id: "songs-masha-ar",
-        title: "Masha's Songs • \u2067أغاني ماشا\u2069",
-        subtitle: "مقاطع موسيقية وأغاني ماشا والدب بالعربية",
-        emoji: "🎵",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR",
-        gradient: "linear-gradient(135deg, #f43f5e, #f59e0b)",
-        playlistId: MASHA_SONGS_AR_PLAYLIST,
-        count: 25
-      },
-      {
-        id: "songs-arabic-kids",
-        title: "\u2067أغاني أطفال بالعربية\u2069 • Arabic Kids Songs",
-        subtitle: "مجموعة أناشيد وأغاني أطفال ممتعة",
-        emoji: "🎶",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR",
-        gradient: "linear-gradient(135deg, #10b981, #0ea5e9)",
-        playlistId: ARABIC_SONGS_SALAM_PLAYLIST,
-        count: 30
-      },
-      {
-        id: "songs-disney-hits",
-        title: "Disney Songs • Complete Disney Music Playlist",
-        subtitle: "Classic & modern Disney animated movie songs",
-        emoji: "✨",
-        age: "All Ages",
-        toddlerSafe: true,
-        lang: "EN",
-        gradient: "linear-gradient(135deg, #8b5cf6, #ec4899)",
-        playlistId: DISNEY_SONGS_PLAYLIST,
-        count: 35
-      },
-      {
-        id: "songs-kids-movies",
-        title: "Popular Cartoon & Kids Movie Songs",
-        subtitle: "Sing-along soundtrack hits from animated movies",
-        emoji: "🎤",
-        age: "All Ages",
-        toddlerSafe: true,
-        lang: "EN",
-        gradient: "linear-gradient(135deg, #f97316, #eab308)",
-        playlistId: KIDS_MOVIE_SONGS_PLAYLIST,
-        count: 35
-      }
-    ];
-
-    // =========================================================================
-    // 24/7 LIVE TV CHANNELS (VERIFIED PLAYLISTS)
-    // =========================================================================
-
-    // =========================================================================
-    // AD-FREE INTERNET ARCHIVE COLLECTIONS (9 ARABIC + 7 ENGLISH = 16 TOTAL)
-    // =========================================================================
-    const INTERNET_ARCHIVE_COLLECTIONS = [
-      {
-        id: "ia-timon-pumbaa-ar",
-        title: "تيمون وبومبا بالعربي • Timon & Pumbaa (AR)",
-        subtitle: "Arabic Timon & Pumbaa HD episodes (1–42, ad-free)",
+        id: "direct-timon-pumbaa-ar",
+        title: "تيمون وبومبا بالعربي • Timon & Pumbaa (01–42 HD)",
+        subtitle: "Direct HTML5 MP4 stream from Internet Archive (ad-free, auto-next)",
         emoji: "🐗",
         age: "Ages 3+",
-        toddlerSafe: true,
-        lang: "AR • AD-FREE",
+        lang: "AR • DIRECT MP4",
         gradient: "linear-gradient(135deg, #f59e0b, #ea580c)",
-        identifier: "www.arabp-2p.net-timon-and-pumbaa-1-42-hd"
-      },
-      {
-        id: "ia-disney-pixar-ar-hd",
-        title: "أفلام ديزني وبيكسار مدبلجة HD • Disney Movies (AR)",
-        subtitle: "11 Arabic-dubbed 1080p movies: Finding Nemo, Toy Story 3, Brave, Cars 2, Lion King 2 & more",
-        emoji: "🏰",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "AR • AD-FREE",
-        gradient: "linear-gradient(135deg, #2563eb, #7c3aed)",
-        identifier: "40animeHD"
-      },
-      {
-        id: "ia-islamic-educational-ar",
-        title: "أجمل أفلام الكرتون الإسلامي والتربوي (AR)",
-        subtitle: "30+ Arabic MP4/OGV cartoons: الفتى الأندلسي، الفرسان الثلاثة، حكايات جدي، علي بابا وجحا",
-        emoji: "🌙",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "AR • AD-FREE",
-        gradient: "linear-gradient(135deg, #059669, #0d9488)",
-        identifier: "way2sona_20160428_1532"
-      },
-      {
-        id: "ia-secret-life-toys-ar",
-        title: "حياة الدمى السرية — سبيستون • Secret Life of Toys (AR)",
-        subtitle: "Full Spacetoon Arabic collection (9.9 GB, ad-free)",
-        emoji: "🧸",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR • AD-FREE",
-        gradient: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-        identifier: "23_20211231"
-      },
-      {
-        id: "ia-rosie-ar-pack-a",
-        title: "دنيا روزي — سبيستون (Pack A) • Everything's Rosie (AR)",
-        subtitle: "Full Arabic Everything's Rosie episodes from Spacetoon (ad-free)",
-        emoji: "🌷",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR • AD-FREE",
-        gradient: "linear-gradient(135deg, #f43f5e, #fb7185)",
-        identifier: "Anoom9dePhieghahcha6"
-      },
-      {
-        id: "ia-rosie-ar-pack-b",
-        title: "دنيا روزي — سبيستون (Pack B) • Everything's Rosie (AR)",
-        subtitle: "Full Arabic Everything's Rosie episodes from Spacetoon (ad-free)",
-        emoji: "🌸",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR • AD-FREE",
-        gradient: "linear-gradient(135deg, #e11d48, #f472b6)",
-        identifier: "izajei0Eec8erei9xiet"
-      },
-      {
-        id: "ia-rosie-ar-pack-c",
-        title: "دنيا روزي — سبيستون (Pack C) • Everything's Rosie (AR)",
-        subtitle: "Full Arabic Everything's Rosie episodes from Spacetoon (ad-free)",
-        emoji: "🌺",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "AR • AD-FREE",
-        gradient: "linear-gradient(135deg, #be185d, #fb923c)",
-        identifier: "ziuKi5Mu6memethoogej"
-      },
-      {
-        id: "ia-kalila-dimna-ar",
-        title: "كليلة ودمنة التعليمي • Kalila & Dimna (AR)",
-        subtitle: "30+ educational Arabic cartoon episodes (no music, ad-free)",
-        emoji: "🦉",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "AR • AD-FREE",
-        gradient: "linear-gradient(135deg, #059669, #10b981)",
-        identifier: "kalila-and-dimna-bab-al-boom-and-al-ghurban-episode-2"
-      },
-      {
-        id: "ia-spacetoon-archive-ar",
-        title: "سبيستون الكلاسيكية • Spacetoon Archives (AR)",
-        subtitle: "Rare classic Spacetoon Arabic archive segments (ad-free)",
-        emoji: "🪐",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "AR • AD-FREE",
-        gradient: "linear-gradient(135deg, #7c3aed, #ec4899)",
-        identifier: "20210811_20210811_2250"
-      },
-      {
-        id: "ia-videotoons-1-6",
-        title: "Videotoons Complete Collection (Vol. 1–6)",
-        subtitle: "29 classic episodes (3+ hrs): Looney Tunes, Tom & Jerry, Felix & more",
-        emoji: "🎬",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "EN • AD-FREE",
-        gradient: "linear-gradient(135deg, #f97316, #eab308)",
-        identifier: "videotoons1-6"
-      },
-      {
-        id: "ia-biggest-kids-tv-21",
-        title: "Biggest Ever Children's TV Collection (Vol. 21)",
-        subtitle: "26 episodes: Peppa Pig, Shaun the Sheep, Pingu, Thomas & Paddington",
-        emoji: "📺",
-        age: "Ages 2+",
-        toddlerSafe: true,
-        lang: "EN • AD-FREE",
-        gradient: "linear-gradient(135deg, #0ea5e9, #38bdf8)",
-        identifier: "the-biggest-ever-childrens-tv-collection-volume-21_202102"
-      },
-      {
-        id: "ia-50-classic-cartoons",
-        title: "50 Classic All Star Cartoons (Vol. 1)",
-        subtitle: "Bugs Bunny, Daffy Duck, Popeye, Casper, Woody Woodpecker & Superman",
-        emoji: "⭐",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "EN • AD-FREE",
-        gradient: "linear-gradient(135deg, #ef4444, #f97316)",
-        identifier: "50-classic-cartoons-burbank"
-      },
-      {
-        id: "ia-tom-jerry-deitch",
-        title: "Tom & Jerry: Gene Deitch Collection",
-        subtitle: "~20 classic MP4 episodes (ad-free)",
-        emoji: "🐱",
-        age: "Ages 3+",
-        toddlerSafe: true,
-        lang: "EN • AD-FREE",
-        gradient: "linear-gradient(135deg, #2563eb, #0ea5e9)",
-        identifier: "tom-and-jerry-gene-deitch-coll_202505"
-      },
-      {
-        id: "ia-van-beuren-tj",
-        title: "Van Beuren's Tom & Jerry (1931–1933)",
-        subtitle: "26 complete classic shorts in MP4 (ad-free)",
-        emoji: "🐭",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "EN • AD-FREE",
-        gradient: "linear-gradient(135deg, #475569, #64748b)",
-        identifier: "van-beurens-tom-and-jerry-the-complete-collection"
-      },
-      {
-        id: "ia-classic-cartoons-2016",
-        title: "Classic Cartoons Pack (12 Shorts)",
-        subtitle: "Bugs Bunny, Popeye, Porky's Cafe, Betty Boop & Toyland (ad-free)",
-        emoji: "🎞️",
-        age: "Ages 4+",
-        toddlerSafe: true,
-        lang: "EN • AD-FREE",
-        gradient: "linear-gradient(135deg, #8b5cf6, #6366f1)",
-        identifier: "classic_cartoons_201603"
-      },
-      {
-        id: "ia-kids-kartoons-1204",
-        title: "4 Fully Animated Kids' Kartoons (No. 1204)",
-        subtitle: "Max Fleischer Color Classic, Porky Pig & classic shorts (ad-free)",
-        emoji: "🍿",
-        age: "Ages 3+",
-        toddlerSafe: true,
-        lang: "EN • AD-FREE",
-        gradient: "linear-gradient(135deg, #ec4899, #f43f5e)",
-        identifier: "kids-kartoons-1204-gtk"
+        episodes: [
+            { title: "Episode 01 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/01%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 02 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/02%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 03 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/03%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 04 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/04%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 05 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/05%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 06 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/06%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 07 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/07%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 08 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/08%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 09 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/09%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 10 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/10%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 11 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/11%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 12 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/12%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 13 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/13%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 14 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/14%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 15 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/15%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 16 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/16%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 17 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/17%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 18 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/18%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 19 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/19%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 20 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/20%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 21 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/21%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 22 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/22%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 23 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/23%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 24 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/24%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 25 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/25%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 26 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/26%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 27 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/27%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 28 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/28%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 29 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/29%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 30 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/30%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 31 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/31%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 32 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/32%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 33 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/33%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 34 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/34%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 35 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/35%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 36 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/36%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 37 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/37%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 38 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/38%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 39 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/39%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 40 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/40%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 41 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/41%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true },
+            { title: "Episode 42 (AR HD)", url: "https://archive.org/download/www.arabp-2p.net-timon-and-pumbaa-1-42-hd/Timon%20and%20Pumba%201-42%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D/42%20Timon%20and%20Pumba%20By%20MyGamesTop%20and%20GeniusBoy%20%5BHD%5D.mp4", toddlerSafe: true }
+        ]
       }
     ];
 
-    const VERIFIED_LIVE_CHANNELS = [
-      {
-        id: "live-octonauts-247",
-        name: "Octonauts 24/7 Ocean Marathon",
-        tag: "Cartoons 24/7",
-        emoji: "🐙",
-        playlistId: OCTONAUTS_VERIFIED_PLAYLIST,
-        startIndex: 0
-      },
-      {
-        id: "live-bluey-247",
-        name: "Bluey Official 24/7 Family Stream",
-        tag: "Cartoons 24/7",
-        emoji: "🐶",
-        playlistId: BLUEY_S3_PLAYLIST,
-        startIndex: 0
-      },
-      {
-        id: "live-paw-247",
-        name: "PAW Patrol 24/7 Rescue Marathon",
-        tag: "Cartoons 24/7",
-        emoji: "🐾",
-        playlistId: PAW_S1_PLAYLIST,
-        startIndex: 0
-      },
-      {
-        id: "live-mansour-247",
-        name: "Mansour Cartoon 24/7 • مغامرات منصور",
-        tag: "Arabic Kids",
-        emoji: "🚀",
-        playlistId: MANSOUR_FULL_PLAYLIST,
-        startIndex: 0
-      },
-      {
-        id: "live-dania-247",
-        name: "Dania MBC3 24/7 • كرتون دانية",
-        tag: "Arabic Kids",
-        emoji: "🎀",
-        playlistId: DANIA_MBC3_PLAYLIST,
-        startIndex: 0
-      },
-      {
-        id: "live-masha-ar-247",
-        name: "Masha & Bear Arabic 24/7 • ماشا والدب",
-        tag: "Arabic Kids",
-        emoji: "👧🏼",
-        playlistId: MASHA_AR_MAIN_PLAYLIST,
-        startIndex: 0
-      },
-      {
-        id: "live-rosie-ar-247",
-        name: "Everything's Rosie Arabic 24/7 • الدنيا روزي",
-        tag: "Arabic Kids",
-        emoji: "🌷",
-        playlistId: ROSIE_AR_PLAYLIST,
-        startIndex: 0
-      },
-      {
-        id: "live-shaun-247",
-        name: "Shaun the Sheep 24/7 • شون ذا شيب",
-        tag: "Arabic Kids",
-        emoji: "🐑",
-        playlistId: SHAUN_S1_PLAYLIST,
-        startIndex: 0
-      },
-      {
-        id: "live-conan-247",
-        name: "Detective Conan Arabic 24/7 • المحقق كونان",
-        tag: "Anime 24/7",
-        emoji: "🕵️",
-        playlistId: CONAN_AR_PLAYLIST,
-        startIndex: 0
-      },
-      {
-        id: "live-majid-247",
-        name: "Captain Majid Sports 24/7 • كابتن ماجد",
-        tag: "Anime 24/7",
-        emoji: "⚽",
-        playlistId: CAPTAIN_MAJID_PLAYLIST,
-        startIndex: 0
-      }
+    const ARCHIVE_COLLECTIONS = [
+      { id: "ia-timon-pumbaa-ar", title: "تيمون وبومبا بالعربي • Timon & Pumbaa (AR)", subtitle: "Opens 42 direct MP4 episodes in HTML5 player", emoji: "🐗", age: "Ages 3+", lang: "AR • DIRECT MP4", gradient: "linear-gradient(135deg, #f59e0b, #ea580c)", directShowId: "direct-timon-pumbaa-ar" },
+      { id: "ia-disney-pixar-ar-hd", title: "أفلام ديزني وبيكسار مدبلجة HD • Disney Movies (AR)", subtitle: "11 Arabic-dubbed 1080p movies", emoji: "🏰", age: "Ages 4+", lang: "AR • ARCHIVE", gradient: "linear-gradient(135deg, #2563eb, #7c3aed)", identifier: "40animeHD" },
+      { id: "ia-islamic-educational-ar", title: "أجمل أفلام الكرتون الإسلامي والتربوي (AR)", subtitle: "30+ Arabic MP4/OGV cartoons", emoji: "🌙", age: "Ages 4+", lang: "AR • ARCHIVE", gradient: "linear-gradient(135deg, #059669, #0d9488)", identifier: "way2sona_20160428_1532" },
+      { id: "ia-secret-life-toys-ar", title: "حياة الدمى السرية — سبيستون (AR)", subtitle: "Full Spacetoon Arabic collection", emoji: "🧸", age: "Ages 2+", lang: "AR • ARCHIVE", gradient: "linear-gradient(135deg, #ec4899, #8b5cf6)", identifier: "23_20211231" },
+      { id: "ia-rosie-ar-pack-a", title: "دنيا روزي — سبيستون (Pack A)", subtitle: "Everything's Rosie Arabic episodes", emoji: "🌷", age: "Ages 2+", lang: "AR • ARCHIVE", gradient: "linear-gradient(135deg, #f43f5e, #fb7185)", identifier: "Anoom9dePhieghahcha6" },
+      { id: "ia-rosie-ar-pack-b", title: "دنيا روزي — سبيستون (Pack B)", subtitle: "Everything's Rosie Arabic episodes", emoji: "🌸", age: "Ages 2+", lang: "AR • ARCHIVE", gradient: "linear-gradient(135deg, #e11d48, #f472b6)", identifier: "izajei0Eec8erei9xiet" },
+      { id: "ia-rosie-ar-pack-c", title: "دنيا روزي — سبيستون (Pack C)", subtitle: "Everything's Rosie Arabic episodes", emoji: "🌺", age: "Ages 2+", lang: "AR • ARCHIVE", gradient: "linear-gradient(135deg, #be185d, #fb923c)", identifier: "ziuKi5Mu6memethoogej" },
+      { id: "ia-kalila-dimna-ar", title: "كليلة ودمنة التعليمي • Kalila & Dimna (AR)", subtitle: "30+ educational Arabic episodes", emoji: "🦉", age: "Ages 4+", lang: "AR • ARCHIVE", gradient: "linear-gradient(135deg, #059669, #10b981)", identifier: "kalila-and-dimna-bab-al-boom-and-al-ghurban-episode-2" },
+      { id: "ia-spacetoon-archive-ar", title: "سبيستون الكلاسيكية • Spacetoon Archives (AR)", subtitle: "Rare Spacetoon Arabic archive clips", emoji: "🪐", age: "Ages 4+", lang: "AR • ARCHIVE", gradient: "linear-gradient(135deg, #7c3aed, #ec4899)", identifier: "20210811_20210811_2250" },
+      { id: "ia-videotoons-1-6", title: "Videotoons Complete Collection (Vol. 1–6)", subtitle: "29 classic episodes (3+ hrs)", emoji: "🎬", age: "Ages 4+", lang: "EN • ARCHIVE", gradient: "linear-gradient(135deg, #f97316, #eab308)", identifier: "videotoons1-6" },
+      { id: "ia-biggest-kids-tv-21", title: "Biggest Ever Children's TV Collection (Vol. 21)", subtitle: "26 classic episodes", emoji: "📺", age: "Ages 2+", lang: "EN • ARCHIVE", gradient: "linear-gradient(135deg, #0ea5e9, #38bdf8)", identifier: "the-biggest-ever-childrens-tv-collection-volume-21_202102" },
+      { id: "ia-50-classic-cartoons", title: "50 Classic All Star Cartoons (Vol. 1)", subtitle: "50 classic shorts", emoji: "⭐", age: "Ages 4+", lang: "EN • ARCHIVE", gradient: "linear-gradient(135deg, #ef4444, #f97316)", identifier: "50-classic-cartoons-burbank" },
+      { id: "ia-tom-jerry-deitch", title: "Tom & Jerry: Gene Deitch Collection", subtitle: "~20 classic MP4 episodes", emoji: "🐱", age: "Ages 3+", lang: "EN • ARCHIVE", gradient: "linear-gradient(135deg, #2563eb, #0ea5e9)", identifier: "tom-and-jerry-gene-deitch-coll_202505" },
+      { id: "ia-van-beuren-tj", title: "Van Beuren's Tom & Jerry (1931–1933)", subtitle: "26 complete classic shorts", emoji: "🐭", age: "Ages 4+", lang: "EN • ARCHIVE", gradient: "linear-gradient(135deg, #475569, #64748b)", identifier: "van-beurens-tom-and-jerry-the-complete-collection" },
+      { id: "ia-classic-cartoons-2016", title: "Classic Cartoons Pack (12 Shorts)", subtitle: "12 classic shorts", emoji: "🎞️", age: "Ages 4+", lang: "EN • ARCHIVE", gradient: "linear-gradient(135deg, #8b5cf6, #6366f1)", identifier: "classic_cartoons_201603" },
+      { id: "ia-kids-kartoons-1204", title: "4 Fully Animated Kids' Kartoons (No. 1204)", subtitle: "4 classic animated shorts", emoji: "🍿", age: "Ages 3+", lang: "EN • ARCHIVE", gradient: "linear-gradient(135deg, #ec4899, #f43f5e)", identifier: "kids-kartoons-1204-gtk" }
     ];
 
-    const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v28";
-    const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
-
-    function loadState() {
-      try {
-        const raw = window.localStorage ? localStorage.getItem(STORAGE_KEY) : null;
-        if (raw) {
-          const p = JSON.parse(raw);
-          return {
-            hiddenIds: new Set(p.hiddenIds || []),
-            favoriteIds: new Set(p.favoriteIds || ["octonauts-en", "masha-ar"]),
-            profile: p.profile === "little" ? "little" : "big",
-            autoNext: p.autoNext !== false,
-            customShows: Array.isArray(p.customShows) ? p.customShows : [],
-            watchedKeys: new Set(p.watchedKeys || []),
-            continueList: Array.isArray(p.continueList) ? p.continueList : []
-          };
-        }
-      } catch (_) {}
-      return {
-        hiddenIds: new Set(),
-        favoriteIds: new Set(["octonauts-en", "masha-ar"]),
-        profile: "big",
-        autoNext: true,
-        customShows: [],
-        watchedKeys: new Set(),
-        continueList: []
-      };
-    }
-
-    function saveState() {
-      try {
-        if (window.localStorage) {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              hiddenIds: [...appState.hiddenIds],
-              favoriteIds: [...appState.favoriteIds],
-              profile: appState.profile,
-              autoNext: appState.autoNext,
-              customShows: appState.customShows,
-              watchedKeys: [...appState.watchedKeys].slice(-500),
-              continueList: appState.continueList.slice(0, 8)
-            })
-          );
-        }
-      } catch (_) {}
-      updateParentUi();
-    }
-
-
-    let lockedScrollY = 0;
-    let lastFocusBeforeModal = null;
-    let testerTags = {};
-    let probeRunning = false;
-    let probeTimer = null;
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function lockPageScroll() {
-      if (document.body.classList.contains("modal-locked")) return;
-      lockedScrollY = window.scrollY || window.pageYOffset || 0;
-      document.body.style.top = `-${lockedScrollY}px`;
-      document.body.classList.add("modal-locked");
-    }
-
-    function unlockPageScroll() {
-      if (!document.body.classList.contains("modal-locked")) return;
-      document.body.classList.remove("modal-locked");
-      document.body.style.top = "";
-      window.scrollTo(0, lockedScrollY);
-      if (lastFocusBeforeModal && typeof lastFocusBeforeModal.focus === "function") {
-        lastFocusBeforeModal.focus({ preventScroll: true });
-        lastFocusBeforeModal = null;
-      }
-    }
-
-    function isIosSafari() {
-      const ua = navigator.userAgent || "";
-      const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-      return isIos && !isStandalone;
-    }
-
-    function initInstallUi() {
-      const btn = document.getElementById("installAppBtn");
-      if (!btn) return;
-      if (deferredInstallPrompt) {
-        btn.style.display = "inline-flex";
-        btn.textContent = "📲 Install TV App";
-      } else if (isIosSafari()) {
-        btn.style.display = "inline-flex";
-        btn.textContent = "📲 Add to Home Screen";
-      }
-    }
-
-    function openIosGuide() {
-      lastFocusBeforeModal = document.activeElement;
-      lockPageScroll();
-      document.getElementById("iosGuideModal")?.classList.add("open");
-    }
-
-    function closeIosGuide() {
-      document.getElementById("iosGuideModal")?.classList.remove("open");
-      unlockPageScroll();
-    }
-
-    function auditPlaylistId(id, showId) {
-      if (!id) return { level: "dup", label: "Missing ID" };
-      if (showId === "octonauts-ar" && id === OCTONAUTS_VERIFIED_PLAYLIST) {
-        return { level: "dup", label: "Misrouted EN Playlist on AR Card" };
-      }
-      if (id.startsWith("UU")) return { level: "warn", label: "UU Uploads (Check Embed)" };
-      if (id.length <= 12) return { level: "warn", label: "Short 11-char ID (Verify)" };
-      return { level: "ok", label: "Standard PL ID" };
-    }
-
-    function collectAllSourcesForAudit() {
-      const rows = [];
-      BASE_SHOWS.forEach((show) => {
-        show.seasons.forEach((s, sIdx) => {
-          if (Array.isArray(s.items)) {
-            s.items.forEach((it, iIdx) => {
-              rows.push({
-                key: `${show.id}:${sIdx}:${iIdx}`,
-                showId: show.id,
-                title: `${show.title} — ${it.title}`,
-                kind: "video",
-                id: it.videoId,
-                audit: { level: "ok", label: "Standalone v=" }
-              });
-            });
-          } else {
-            rows.push({
-              key: `${show.id}:${sIdx}`,
-              showId: show.id,
-              title: `${show.title} — ${s.name}`,
-              kind: "playlist",
-              id: s.playlistId,
-              audit: auditPlaylistId(s.playlistId, show.id)
-            });
-          }
-        });
-      });
-      return rows;
-    }
-
-    function toggleTesterPanel() {
-      const panel = document.getElementById("testerPanel");
-      const isOpen = panel.classList.toggle("open");
-      if (isOpen) renderTesterTable();
-      else stopEmbedProbe();
-    }
-
-    function setTesterTag(key, tag) {
-      testerTags[key] = tag;
-      renderTesterTable();
-    }
-
-    function renderTesterTable() {
-      const rows = collectAllSourcesForAudit();
-      const tbody = document.getElementById("testerTbody");
-      const summary = document.getElementById("testerSummary");
-      const dupCount = rows.filter((r) => r.audit.level === "dup").length;
-      const warnCount = rows.filter((r) => r.audit.level === "warn").length;
-      summary.textContent = `Total YouTube entries: ${rows.length} • Misrouted/Duplicates: ${dupCount} • Short/UU Check Needed: ${warnCount} • Ad-Free Archive collections: ${INTERNET_ARCHIVE_COLLECTIONS.length}`;
-
-      tbody.innerHTML = rows.map((r) => {
-        const badgeClass = r.audit.level === "dup" ? "audit-dup" : (r.audit.level === "warn" ? "audit-warn" : "audit-ok");
-        const tag = testerTags[r.key] || "untagged";
-        return `
-          <tr data-probe-key="${escapeHtml(r.key)}">
-            <td><strong>${escapeHtml(r.title)}</strong></td>
-            <td><code>${escapeHtml(r.kind)}: ${escapeHtml(r.id)}</code></td>
-            <td><span class="audit-badge ${badgeClass}">${escapeHtml(r.audit.label)}</span></td>
-            <td class="probe-status">Pending</td>
-            <td><strong>${escapeHtml(tag.toUpperCase())}</strong></td>
-            <td>
-              <button type="button" class="tester-mini-btn" onclick="setTesterTag('${escapeHtml(r.key)}','AR')">AR</button>
-              <button type="button" class="tester-mini-btn" onclick="setTesterTag('${escapeHtml(r.key)}','EN')">EN</button>
-              <button type="button" class="tester-mini-btn" onclick="setTesterTag('${escapeHtml(r.key)}','DROP')">Drop</button>
-            </td>
-          </tr>`;
-      }).join("");
-    }
-
-    function stopEmbedProbe() {
-      probeRunning = false;
-      clearTimeout(probeTimer);
-      document.getElementById("hiddenProbeHost")?.remove();
-    }
-
-    function runEmbedProbeBatch() {
-      stopEmbedProbe();
-      const rows = collectAllSourcesForAudit();
-      let idx = 0;
-      probeRunning = true;
-
-      let host = document.getElementById("hiddenProbeHost");
-      if (!host) {
-        host = document.createElement("div");
-        host.id = "hiddenProbeHost";
-        host.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:320px;height:180px;opacity:0;pointer-events:none;";
-        document.body.appendChild(host);
-      }
-
-      function step() {
-        if (!probeRunning || idx >= rows.length) {
-          stopEmbedProbe();
-          return;
-        }
-        const r = rows[idx++];
-        const tr = document.querySelector(`tr[data-probe-key="${CSS.escape(r.key)}"] .probe-status`);
-        const srcUrl = r.kind === "video"
-          ? `https://www.youtube.com/embed/${encodeURIComponent(r.id)}?enablejsapi=1`
-          : `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(r.id)}&enablejsapi=1`;
-        host.innerHTML = `<iframe src="${srcUrl}" allow="autoplay; encrypted-media"></iframe>`;
-        if (tr) tr.textContent = "Probing...";
-        probeTimer = setTimeout(() => {
-          if (tr) tr.textContent = "Loaded (Verify Audio/Lock)";
-          step();
-        }, 1600);
-      }
-      step();
-    }
-
-    function exportTesterJson() {
-      const rows = collectAllSourcesForAudit().map((r) => ({
-        title: r.title,
-        kind: r.kind,
-        id: r.id,
-        audit: r.audit.label,
-        tag: testerTags[r.key] || "untagged"
-      }));
-      const text = JSON.stringify({ generatedAt: new Date().toISOString(), rows }, null, 2);
-      navigator.clipboard?.writeText(text).catch(() => {});
-      alert("Tester JSON report copied to clipboard.");
-    }
-
-    let appState = loadState();
-    let currentMode = "shows";
-    let currentCategory = "all";
-    let currentPlanet = "all";
-    let isParentUnlocked = false;
-    let pinEntry = "";
-    let activeShow = null;
-    let activeSeasonIndex = 0;
-    let activeEpisodeIndex = 0;
-    let activeLiveIndex = -1;
-    let ytPlayer = null;
-    let ytApiReady = false;
-    let progressInterval = null;
-    let streamWatchdog = null;
-    let screenTimerEnd = null;
-    let screenTimerInterval = null;
-    let audioCtx = null;
-    let deferredInstallPrompt = null;
-
-    window.onYouTubeIframeAPIReady = function () {
-      ytApiReady = true;
-    };
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      document.getElementById("installAppBtn").style.display = "inline-flex";
-    });
-
-    async function triggerPwaInstall() {
-      if (!deferredInstallPrompt) { if (isIosSafari()) openIosGuide(); return; }
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById("installAppBtn").style.display = "none";
-    }
-
-    function playPopSound(freq = 520, duration = 0.06) {
-      try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) audioCtx = new Ctx();
-        }
-        if (!audioCtx) return;
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + duration);
-        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
-    }
-
-    function switchProfile(prof) {
-      playPopSound(660);
-      appState.profile = prof;
-      saveState();
-      updateProfileButtons();
-      renderPinnedRows();
-      renderMainGrid();
-    }
-
-    function updateProfileButtons() {
-      const bigBtn = document.getElementById("profBigBtn");
-      const littleBtn = document.getElementById("profLittleBtn");
-      bigBtn.classList.toggle("active-big", appState.profile === "big");
-      littleBtn.classList.toggle("active-little", appState.profile === "little");
-    }
-
-    function addCustomFamilyShow() {
-      const title = document.getElementById("customShelfTitle").value.trim() || "Family Theater Special";
-      let rawPl = document.getElementById("customShelfPlaylist").value.trim();
-      if (!rawPl) return;
-      const match = rawPl.match(/[?&]list=([^&]+)/);
-      if (match) rawPl = match[1];
-
-      const newShow = {
-        id: "custom-" + Date.now(),
-        title: `⭐ ${title}`,
-        subtitle: "Custom Family Playlist",
-        emoji: "🎬",
-        age: "Family",
-        toddlerSafe: true,
-        isFamilySpecial: true,
-        lang: "FAMILY",
-        category: "arabic",
-        planet: "zomoroda",
-        gradient: "linear-gradient(135deg, #f59e0b, #ec4899)",
-        seasons: [{ name: "All Episodes (1–50)", playlistId: rawPl, startIndex: 0, count: 50 }]
-      };
-
-      appState.customShows.unshift(newShow);
-      appState.favoriteIds.add(newShow.id);
-      document.getElementById("customShelfTitle").value = "";
-      document.getElementById("customShelfPlaylist").value = "";
-      saveState();
-      renderPinnedRows();
-      renderMainGrid();
-    }
-
-    function removeCustomFamilyShow(id) {
-      appState.customShows = appState.customShows.filter((s) => s.id !== id);
-      appState.favoriteIds.delete(id);
-      saveState();
-      renderPinnedRows();
-      renderMainGrid();
-    }
-
-    function toggleFavorite(showId) {
-      playPopSound(740);
-      if (appState.favoriteIds.has(showId)) {
-        appState.favoriteIds.delete(showId);
-      } else {
-        appState.favoriteIds.add(showId);
-      }
-      saveState();
-      renderPinnedRows();
-      renderMainGrid();
-    }
-
-    function recordWatchedProgress(show, seasonIdx, epIdx, globalEpNum) {
-      const key = `${show.id}:${seasonIdx}:${epIdx}`;
-      appState.watchedKeys.add(key);
-
-      appState.continueList = appState.continueList.filter((item) => item.showId !== show.id);
-      appState.continueList.unshift({
-        showId: show.id,
-        title: show.title,
-        emoji: show.emoji,
-        toddlerSafe: show.toddlerSafe,
-        seasonIdx,
-        epIdx,
-        globalEpNum
-      });
-      saveState();
-      renderPinnedRows();
-    }
-
-    function renderPinnedRows() {
-      const favSec = document.getElementById("favoritesSection");
-      const favStrip = document.getElementById("favoritesStrip");
-      const cwSec = document.getElementById("continueSection");
-      const cwStrip = document.getElementById("continueStrip");
-
-      if (currentMode !== "shows") {
-        favSec.classList.remove("visible");
-        cwSec.classList.remove("visible");
-        return;
-      }
-
-      const approved = getApprovedShows();
-      const favShows = approved.filter((s) => appState.favoriteIds.has(s.id));
-      if (favShows.length) {
-        favSec.classList.add("visible");
-        favStrip.innerHTML = favShows
-          .map(
-            (s) => `
-            <button type="button" class="cw-card fav-card nav-item" onclick="openEpisodePickerById('${s.id}')">
-              <span class="cw-emoji">${s.emoji}</span>
-              <div>
-                <div class="cw-title">${s.title}</div>
-                <div class="cw-meta" style="color:#ec4899;">❤️ Favorite • Tap to Watch</div>
-              </div>
-            </button>`
-          )
-          .join("");
-      } else {
-        favSec.classList.remove("visible");
-      }
-
-      const validCw = appState.continueList.filter((item) => {
-        if (appState.hiddenIds.has(item.showId)) return false;
-        if (appState.profile === "little" && !item.toddlerSafe) return false;
-        return approved.some((s) => s.id === item.showId);
-      });
-
-      if (validCw.length) {
-        cwSec.classList.add("visible");
-        cwStrip.innerHTML = validCw
-          .map(
-            (item) => `
-            <button type="button" class="cw-card nav-item" onclick="resumeFromContinue('${item.showId}', ${item.seasonIdx}, ${item.epIdx})">
-              <span class="cw-emoji">${item.emoji}</span>
-              <div>
-                <div class="cw-title">${item.title}</div>
-                <div class="cw-meta">▶️ Resume Episode ${item.globalEpNum}</div>
-              </div>
-            </button>`
-          )
-          .join("");
-      } else {
-        cwSec.classList.remove("visible");
-      }
-    }
-
-    function openEpisodePickerById(showId) {
-      const show = getAllShows().find((s) => s.id === showId);
-      if (show) openEpisodePicker(show, 0);
-    }
-
-    function resumeFromContinue(showId, seasonIdx, epIdx) {
-      const show = getAllShows().find((s) => s.id === showId);
-      if (show) playShowEpisode(show, seasonIdx, epIdx);
-    }
-
-    function openParentModal() {
-      if (isParentUnlocked) {
-        lockParentMode();
-        return;
-      }
-      pinEntry = "";
-      renderPinDots();
-      document.getElementById("pinModal").classList.add("open");
-      document.querySelector("#pinModal .pin-key")?.focus();
-    }
-
-    function closePinModal() {
-      document.getElementById("pinModal").classList.remove("open");
-    }
-
-    function pressPinDigit(digit) {
-      playPopSound(620);
-      if (pinEntry.length >= 4) return;
-      pinEntry += digit;
-      renderPinDots();
-
-      if (pinEntry.length === 4) {
-        if (pinEntry === PARENT_PIN) {
-          closePinModal();
-          document.getElementById("bedtimeModal").classList.remove("open");
-          if (screenTimerEnd && Date.now() >= screenTimerEnd) {
-            setScreenTimer(0);
-          }
-          isParentUnlocked = true;
-          document.body.classList.add("parent-unlocked");
-          document.getElementById("parentDrawer").classList.add("open");
-          document.getElementById("parentBtn").textContent = "🔓 Lock";
-          document.getElementById("parentBtn").classList.add("parent-open");
-          updateParentUi();
-        } else {
-          playPopSound(220, 0.18);
-          pinEntry = "";
-          renderPinDots();
-        }
-      }
-    }
-
-    function clearPinDigits() {
-      pinEntry = "";
-      renderPinDots();
-    }
-
-    function renderPinDots() {
-      const filled = "●".repeat(pinEntry.length);
-      const empty = "○".repeat(4 - pinEntry.length);
-      document.getElementById("pinDots").textContent = filled + empty;
-    }
-
-    function lockParentMode() {
-      isParentUnlocked = false;
-      document.body.classList.remove("parent-unlocked");
-      document.getElementById("parentDrawer").classList.remove("open");
-      document.getElementById("parentBtn").textContent = "🔒 Parent";
-      document.getElementById("parentBtn").classList.remove("parent-open");
-    }
-
-    function updateParentUi() {
-      document.getElementById("autoNextBtn").textContent =
-        `🔁 Auto-Play Next Episode: ${appState.autoNext ? "ON" : "OFF"}`;
-      document.getElementById("hiddenItemsCount").textContent = appState.hiddenIds.size;
-
-      const tagsWrap = document.getElementById("customListTags");
-      tagsWrap.innerHTML = appState.customShows
-        .map(
-          (s) => `
-          <span class="custom-tag">
-            ${escapeHtml(s.title)}
-            <button type="button" style="border:none; background:none; cursor:pointer; font-weight:800; color:#b91c1c;" onclick="removeCustomFamilyShow('${s.id}')">✖</button>
-          </span>`
-        )
-        .join("");
-    }
-
-    function toggleAutoNext() {
-      appState.autoNext = !appState.autoNext;
-      saveState();
-    }
-
-    function hideCatalogItem(id) {
-      appState.hiddenIds.add(decodeURIComponent(id));
-      saveState();
-      renderPinnedRows();
-      renderMainGrid();
-    }
-
-    function restoreHiddenItems() {
-      appState.hiddenIds.clear();
-      saveState();
-      renderPinnedRows();
-      renderMainGrid();
-    }
-
-    function setScreenTimer(minutes) {
-      clearInterval(screenTimerInterval);
-      const badge = document.getElementById("timerBadge");
-      if (!minutes) {
-        screenTimerEnd = null;
-        badge.classList.remove("visible");
-        return;
-      }
-      screenTimerEnd = Date.now() + minutes * 60 * 1000;
-      badge.classList.add("visible");
-      updateTimerBadge();
-      screenTimerInterval = setInterval(updateTimerBadge, 5000);
-    }
-
-    function updateTimerBadge() {
-      if (!screenTimerEnd) return;
-      const remainingMs = screenTimerEnd - Date.now();
-      if (remainingMs <= 0) {
-        clearInterval(screenTimerInterval);
-        closeTheater();
-        closeEpisodeModal();
-        document.getElementById("bedtimeModal").classList.add("open");
-        return;
-      }
-      const mins = Math.ceil(remainingMs / 60000);
-      document.getElementById("timerBadge").textContent = `⏳ ${mins}m left`;
-    }
-
-    function getAllShows() {
-      return [...appState.customShows, ...BASE_SHOWS];
-    }
-
-    function getApprovedShows() {
-      return getAllShows().filter((s) => {
-        if (appState.hiddenIds.has(s.id)) return false;
-        if (appState.profile === "little" && !s.toddlerSafe) return false;
-        return true;
-      });
-    }
-
-    function renderCategoryBar() {
-      const bar = document.getElementById("categoryBar");
-      const planetBar = document.getElementById("planetBar");
-
-      if (currentMode === "shows") {
-        const cats = [
-          { id: "all", label: "🌈 All Shows & Anime" },
-          { id: "arabic", label: "🌙 Arabic Cartoons" },
-          { id: "anime", label: "⛩️ Japanese Anime" },
-          { id: "western", label: "🐙 Western & Octonauts" },
-          { id: "educational", label: "🔢 Educational" }
-        ];
-        bar.innerHTML = cats
-          .map(
-            (c) => `
-            <button type="button" class="cat-chip nav-item ${currentCategory === c.id ? "active" : ""}"
-              onclick="selectCategory('${c.id}')">${c.label}</button>`
-          )
-          .join("");
-
-        const planets = [
-          { id: "all", label: "🪐 All Planets" },
-          { id: "zomoroda", label: "🌸 كوكب زمردة (Girls & Family)" },
-          { id: "action", label: "🚀 أكشن ومغامرات (Action)" },
-          { id: "sports", label: "⚽ كوكب رياضة (Sports)" },
-          { id: "bonbon", label: "🧸 بون بون وأبجد (Kids & Sea)" }
-        ];
-        planetBar.style.display = "flex";
-        planetBar.innerHTML = planets
-          .map(
-            (p) => `
-            <button type="button" class="planet-chip nav-item ${currentPlanet === p.id ? "active" : ""}"
-              onclick="selectPlanet('${p.id}')">${p.label}</button>`
-          )
-          .join("");
-      } else if (currentMode === "songs") {
-        bar.innerHTML = `<span style="font-family:'Fredoka',sans-serif; font-weight:700; color:var(--primary);">🎵 Continuous Cartoon Intros & Songs</span>`;
-        planetBar.style.display = "none";
-      } else {
-        const cats = [
-          { id: "all", label: "📡 All 24/7 Channels" },
-          { id: "Arabic Kids", label: "🌙 Arabic Kids 24/7" },
-          { id: "Anime 24/7", label: "⛩️ Anime 24/7" },
-          { id: "Cartoons 24/7", label: "🚀 Cartoons 24/7" }
-        ];
-        bar.innerHTML = cats
-          .map(
-            (c) => `
-            <button type="button" class="cat-chip nav-item ${currentCategory === c.id ? "active" : ""}"
-              onclick="selectCategory('${c.id}')">${c.label}</button>`
-          )
-          .join("");
-        planetBar.style.display = "none";
-      }
-    }
-
-    function selectCategory(catId) {
-      playPopSound(600);
-      currentCategory = catId;
-      renderCategoryBar();
-      renderMainGrid();
-    }
-
-    function selectPlanet(planetId) {
-      playPopSound(640);
-      currentPlanet = planetId;
-      renderCategoryBar();
-      renderMainGrid();
-    }
+    let currentMode = "archive";
+    let activeDirectShow = null;
+    let activeDirectIdx = 0;
 
     function switchMode(mode) {
-      playPopSound(640);
       currentMode = mode;
-      currentCategory = "all";
-      currentPlanet = "all";
-      document.getElementById("tabShows").classList.toggle("mode-active", mode === "shows");
-      document.getElementById("tabSongs").classList.toggle("mode-active", mode === "songs");
-      document.getElementById("tabArchive")?.classList.toggle("mode-active", mode === "archive");
-      document.getElementById("tabLive").classList.toggle("mode-active", mode === "live");
-      renderPinnedRows();
-      renderCategoryBar();
-      renderMainGrid();
+      document.getElementById("tabArchive").classList.toggle("mode-active", mode === "archive");
+      document.getElementById("tabDirect").classList.toggle("mode-active", mode === "direct");
+      renderGrid();
     }
 
-    function getSeasonItems(season) {
-      if (Array.isArray(season.items)) {
-        return season.items.filter((it) => appState.profile !== "little" || it.toddlerSafe !== false);
-      }
-      return null;
+    function toggleTheme() {
+      const night = document.body.classList.toggle("night-mode");
+      document.getElementById("themeBtn").textContent = night ? "☀️ Day" : "🌙 Night";
     }
 
-    function getSeasonCount(season) {
-      const items = getSeasonItems(season);
-      return items ? items.length : (season.count || 0);
-    }
-
-    function getTotalEpisodes(show) {
-      return show.seasons.reduce((acc, s) => acc + getSeasonCount(s), 0);
-    }
-
-    function renderMainGrid() {
+    function renderGrid() {
       const grid = document.getElementById("mainGrid");
       const stats = document.getElementById("statsBar");
-      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       grid.innerHTML = "";
 
-      if (currentMode === "shows") {
-        const list = getApprovedShows().filter((s) => {
-          if (currentCategory !== "all" && s.category !== currentCategory) return false;
-          if (currentPlanet !== "all" && s.planet !== currentPlanet) return false;
-          if (query && !s.title.toLowerCase().includes(query) && !s.subtitle.toLowerCase().includes(query)) return false;
-          return true;
-        });
-
-        const totalEps = list.reduce((sum, s) => sum + getTotalEpisodes(s), 0);
-        const profileLabel = appState.profile === "little" ? "Little Sister (2+)" : "Big Sister (7+)";
-        stats.innerHTML = `<span>📚 <strong>${profileLabel} Profile</strong> • ${list.length} Series (${totalEps.toLocaleString()}+ Episodes)</span><span>🛡️ Kid-Locked</span>`;
-
+      if (currentMode === "direct") {
+        const list = DIRECT_MP4_SHOWS.filter((s) => !q || s.title.toLowerCase().includes(q) || s.subtitle.toLowerCase().includes(q));
+        stats.innerHTML = `<span>⚡ <strong>${list.length} Direct HTML5 MP4 Shows</strong></span><span>42 Episodes Ready</span>`;
         list.forEach((show) => {
-          const total = getTotalEpisodes(show);
-          if (total === 0) return;
-          const isMarathonShow = Array.isArray(show.seasons[0]?.items);
-          const watchedCount = [...appState.watchedKeys].filter((k) => k.startsWith(show.id + ":")).length;
-          const isFav = appState.favoriteIds.has(show.id);
-          const badgeText = isMarathonShow
-            ? `${total} Marathon${total > 1 ? "s" : ""}`
-            : `${show.seasons.length > 1 ? show.seasons.length + " Packs • " : ""}${total} Ep`;
-          const ctaText = isMarathonShow
-            ? "Pick Marathon Video"
-            : (show.seasons.length > 1 ? "Browse Packs & Episodes" : "Pick Episode");
           const card = document.createElement("div");
-          card.className = `show-card nav-item ${show.isFamilySpecial ? "family-special" : ""}`;
+          card.className = "show-card direct-mp4 nav-item";
           card.tabIndex = 0;
           card.innerHTML = `
-            <div class="card-banner" style="background: ${show.gradient};">
+            <div class="card-banner" style="background:${show.gradient};">
               <span class="age-pill">${show.age} • ${show.lang}</span>
-              <button type="button" class="fav-star-btn" title="Pin Favorite" onclick="event.stopPropagation(); toggleFavorite('${show.id}')">
-                ${isFav ? "❤️" : "🤍"}
-              </button>
-              ${watchedCount > 0 ? `<span class="watched-badge">✅ ${watchedCount} Watched</span>` : ""}
-              <span class="season-badge">${badgeText}</span>
+              <span class="season-badge">${show.episodes.length} Episodes</span>
               <div class="card-emoji">${show.emoji}</div>
             </div>
             <div class="card-body">
               <div class="card-title">${show.title}</div>
               <div class="card-sub">${show.subtitle}</div>
-              <div class="card-cta">
-                <span>${ctaText}</span>
-                <span>▶️</span>
-              </div>
-              <button type="button" class="hide-item-btn" onclick="event.stopPropagation(); hideCatalogItem('${show.id}')">🚫 Hide Show</button>
-            </div>
-          `;
-          card.onclick = () => openEpisodePicker(show, 0);
-          card.onkeydown = (e) => { if (e.key === "Enter") openEpisodePicker(show, 0); };
+              <div class="card-cta"><span>Pick Episode</span><span>▶️</span></div>
+            </div>`;
+          card.onclick = () => openDirectPicker(show);
           grid.appendChild(card);
         });
-      } else if (currentMode === "songs") {
-        const list = CARTOON_SONG_DECKS.filter((d) => {
-          if (appState.hiddenIds.has(d.id)) return false;
-          if (appState.profile === "little" && !d.toddlerSafe) return false;
-          return true;
-        });
-
-        stats.innerHTML = `<span>🎵 <strong>${list.length} Musical Decks</strong></span><span>🛡️ Kid-Locked</span>`;
-
-        list.forEach((deck) => {
-          const card = document.createElement("div");
-          card.className = "show-card nav-item";
-          card.tabIndex = 0;
-          card.innerHTML = `
-            <div class="card-banner" style="background: ${deck.gradient};">
-              <span class="age-pill">${deck.age}</span>
-              <span class="season-badge">${deck.count} Songs</span>
-              <div class="card-emoji">${deck.emoji}</div>
-            </div>
-            <div class="card-body">
-              <div class="card-title">${deck.title}</div>
-              <div class="card-sub">${deck.subtitle}</div>
-              <div class="card-cta">
-                <span>Play Song Mix</span>
-                <span>🎵</span>
-              </div>
-            </div>
-          `;
-          card.onclick = () => {
-            const tempShow = {
-              id: deck.id,
-              title: deck.title,
-              emoji: deck.emoji,
-              age: deck.age,
-              toddlerSafe: deck.toddlerSafe,
-              seasons: [{ name: "All Songs", playlistId: deck.playlistId, startIndex: 0, count: deck.count }]
-            };
-            playShowEpisode(tempShow, 0, 0);
-          };
-          grid.appendChild(card);
-        });
-      } else if (currentMode === "archive") {
-        const list = INTERNET_ARCHIVE_COLLECTIONS.filter((it) => {
-          if (appState.hiddenIds.has(it.id)) return false;
-          if (appState.profile === "little" && !it.toddlerSafe) return false;
-          if (query && !it.title.toLowerCase().includes(query) && !it.subtitle.toLowerCase().includes(query)) return false;
-          return true;
-        });
-
-        stats.innerHTML = `<span>🎞️ <strong>${list.length} Ad-Free Internet Archive Collections</strong></span><span>🚫 Zero YouTube Ads</span>`;
-
-        list.forEach((item) => {
-          const card = document.createElement("div");
-          card.className = "show-card nav-item";
-          card.tabIndex = 0;
-          card.innerHTML = `
-            <div class="card-banner" style="background: ${item.gradient};">
-              <span class="age-pill">${item.age} • ${item.lang}</span>
-              <span class="season-badge">Ad-Free</span>
-              <div class="card-emoji">${item.emoji}</div>
-            </div>
-            <div class="card-body">
-              <div class="card-title">${item.title}</div>
-              <div class="card-sub">${item.subtitle}</div>
-              <div class="card-cta">
-                <span>Watch Ad-Free</span>
-                <span>🎞️</span>
-              </div>
-            </div>
-          `;
-          card.onclick = () => playArchiveItem(item);
-          card.onkeydown = (e) => { if (e.key === "Enter") playArchiveItem(item); };
-          grid.appendChild(card);
-        });
-      } else {
-        const list = VERIFIED_LIVE_CHANNELS.filter((ch) => {
-          if (appState.hiddenIds.has(ch.id)) return false;
-          if (currentCategory !== "all" && ch.tag !== currentCategory) return false;
-          return true;
-        });
-
-        stats.innerHTML = `<span>📡 <strong>${list.length} Fast 24/7 Channels</strong></span><span>⚡ Instant Playlist Stream</span>`;
-
-        const gradients = [
-          "linear-gradient(135deg, #0ea5e9, #38bdf8)",
-          "linear-gradient(135deg, #8b5cf6, #ec4899)",
-          "linear-gradient(135deg, #f97316, #facc15)",
-          "linear-gradient(135deg, #10b981, #06b6d4)"
-        ];
-
-        list.forEach((ch, idx) => {
-          const card = document.createElement("div");
-          card.className = "show-card nav-item";
-          card.tabIndex = 0;
-          card.innerHTML = `
-            <div class="card-banner" style="background: ${gradients[idx % gradients.length]};">
-              <span class="age-pill">24/7 LIVE</span>
-              <span class="season-badge">${ch.tag}</span>
-              <div class="card-emoji">${ch.emoji || "📺"}</div>
-            </div>
-            <div class="card-body">
-              <div class="card-title">${ch.name}</div>
-              <div class="card-sub">Continuous Marathon Stream</div>
-              <div class="card-cta">
-                <span>Watch 24/7 Now</span>
-                <span>📡</span>
-              </div>
-              <button type="button" class="hide-item-btn" onclick="event.stopPropagation(); hideCatalogItem('${ch.id}')">🚫 Hide Channel</button>
-            </div>
-          `;
-          card.onclick = () => playLiveStreamByIndex(VERIFIED_LIVE_CHANNELS.indexOf(ch));
-          card.onkeydown = (e) => { if (e.key === "Enter") playLiveStreamByIndex(VERIFIED_LIVE_CHANNELS.indexOf(ch)); };
-          grid.appendChild(card);
-        });
+        return;
       }
+
+      const list = ARCHIVE_COLLECTIONS.filter((it) => !q || it.title.toLowerCase().includes(q) || it.subtitle.toLowerCase().includes(q));
+      stats.innerHTML = `<span>🎞️ <strong>${list.length} Ad-Free Archive Collections</strong></span><span>Direct MP4 + Archive Embeds</span>`;
+      list.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = `show-card ${item.directShowId ? "direct-mp4" : ""} nav-item`;
+        card.tabIndex = 0;
+        card.innerHTML = `
+          <div class="card-banner" style="background:${item.gradient};">
+            <span class="age-pill">${item.age} • ${item.lang}</span>
+            <span class="season-badge">${item.directShowId ? "42 Direct MP4s" : "Archive"}</span>
+            <div class="card-emoji">${item.emoji}</div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.title}</div>
+            <div class="card-sub">${item.subtitle}</div>
+            <div class="card-cta"><span>${item.directShowId ? "Pick Episode" : "Watch Archive"}</span><span>▶️</span></div>
+          </div>`;
+        card.onclick = () => {
+          if (item.directShowId) {
+            const s = DIRECT_MP4_SHOWS.find((x) => x.id === item.directShowId);
+            if (s) openDirectPicker(s);
+          } else {
+            playArchiveEmbed(item);
+          }
+        };
+        grid.appendChild(card);
+      });
     }
 
-    function openEpisodePicker(show, seasonIdx = 0) {
-      playPopSound(700);
-      activeShow = show;
-      activeSeasonIndex = seasonIdx;
-
-      const season = show.seasons[seasonIdx] || show.seasons[0];
+    function openDirectPicker(show) {
+      activeDirectShow = show;
       document.getElementById("sheetEmoji").textContent = show.emoji;
       document.getElementById("sheetTitle").textContent = show.title;
-      document.getElementById("sheetSubtitle").textContent = `${show.age} • ${season.name}`;
-
-      const seasonBar = document.getElementById("seasonBar");
-      if (show.seasons.length > 1) {
-        seasonBar.style.display = "flex";
-        seasonBar.innerHTML = show.seasons
-          .map(
-            (s, idx) => `
-            <button type="button" class="season-pill nav-item ${idx === seasonIdx ? "active" : ""}"
-              onclick="openEpisodePicker(activeShow, ${idx})">${s.name}</button>`
-          )
-          .join("");
-      } else {
-        seasonBar.style.display = "none";
-        seasonBar.innerHTML = "";
-      }
-
+      document.getElementById("sheetSubtitle").textContent = `${show.episodes.length} direct MP4 episodes`;
       const epGrid = document.getElementById("episodeGrid");
       epGrid.innerHTML = "";
-
-      const marathonItems = getSeasonItems(season);
-      if (marathonItems) {
-        epGrid.style.gridTemplateColumns = "repeat(auto-fill, minmax(260px, 1fr))";
-        marathonItems.forEach((item, i) => {
-          const isWatched = appState.watchedKeys.has(`${show.id}:${seasonIdx}:${i}`);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `ep-btn nav-item ${isWatched ? "watched" : ""}`;
-          btn.style.textAlign = "left";
-          btn.style.alignItems = "flex-start";
-          btn.style.padding = "16px 18px";
-          btn.innerHTML = `
-            <span class="ep-num" style="font-size:1.05rem;">🎬 ${item.title} ${isWatched ? "✅" : ""}</span>
-            <span class="ep-label">${isWatched ? "Watched • Tap to Replay" : "▶️ Tap to Play Full Marathon"}</span>
-          `;
-          btn.onclick = () => playShowEpisode(show, seasonIdx, i);
-          epGrid.appendChild(btn);
-        });
-      } else {
-        epGrid.style.gridTemplateColumns = "repeat(auto-fill, minmax(170px, 1fr))";
-        const baseOffset = season.startIndex || 0;
-        const count = season.count || 0;
-        for (let i = 0; i < count; i++) {
-          const epNumber = baseOffset + i + 1;
-          const isWatched = appState.watchedKeys.has(`${show.id}:${seasonIdx}:${i}`);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `ep-btn nav-item ${isWatched ? "watched" : ""}`;
-          btn.innerHTML = `
-            <span class="ep-num">Episode ${epNumber} ${isWatched ? "✅" : ""}</span>
-            <span class="ep-label">${isWatched ? "Watched • Tap to Replay" : "▶️ Tap to Play"}</span>
-          `;
-          btn.onclick = () => playShowEpisode(show, seasonIdx, i);
-          epGrid.appendChild(btn);
-        }
-      }
-
-      lastFocusBeforeModal = document.activeElement;
-      lockPageScroll();
+      show.episodes.forEach((ep, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ep-btn nav-item";
+        btn.innerHTML = `<strong>${ep.title}</strong><br><span style="color:var(--muted); font-size:0.82rem;">▶️ Play Direct MP4</span>`;
+        btn.onclick = () => playDirectEpisode(show, idx);
+        epGrid.appendChild(btn);
+      });
       document.getElementById("episodeModal").classList.add("open");
-      epGrid.querySelector("button")?.focus();
     }
 
     function closeEpisodeModal() {
-      playPopSound(440);
       document.getElementById("episodeModal").classList.remove("open");
-      unlockPageScroll();
     }
 
-    function setLoaderVisible(visible, text = "⏳ Connecting Stream...") {
-      const loader = document.getElementById("streamLoaderPill");
-      loader.textContent = text;
-      loader.classList.toggle("visible", visible);
-    }
+    function playDirectEpisode(show, idx) {
+      activeDirectShow = show;
+      activeDirectIdx = idx;
+      const ep = show.episodes[idx];
+      closeEpisodeModal();
 
-    function clearWatchdog() {
-      if (streamWatchdog) {
-        clearTimeout(streamWatchdog);
-        streamWatchdog = null;
-      }
-    }
+      document.getElementById("playingLabel").textContent = `${show.emoji} ${show.title} — ${ep.title}`;
+      const directBtn = document.getElementById("openDirectBtn");
+      directBtn.href = ep.url;
+      directBtn.style.display = "inline-flex";
 
-    function loadYouTubeSource({ playlistId = null, index = 0, videoId = null }, onFailure = null) {
-      const ytWrap = document.getElementById("ytPlayerWrap");
-      ytWrap.style.display = "block";
-      setLoaderVisible(true, videoId ? "⏳ Loading Marathon Video..." : "⏳ Loading Episode...");
-
-      if (ytPlayer && typeof ytPlayer.destroy === "function") {
-        try { ytPlayer.destroy(); } catch (_) {}
-        ytPlayer = null;
-      }
-      ytWrap.innerHTML = '<div id="ytApiTarget"></div>';
-
-      clearWatchdog();
-      streamWatchdog = setTimeout(() => {
-        setLoaderVisible(false);
-        if (typeof onFailure === "function") onFailure();
-      }, 18000);
-
-      const playerVars = {
-        autoplay: 1,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
-        rel: 0,
-        modestbranding: 1,
-        iv_load_policy: 3,
-        playsinline: 1,
-        origin: isHttpOrigin ? window.location.origin : undefined
-      };
-
-      if (!videoId && playlistId) {
-        playerVars.listType = "playlist";
-        playerVars.list = playlistId;
-        playerVars.index = index;
-      }
-
-      if (ytApiReady && window.YT && YT.Player) {
-        const cfg = {
-          width: "100%",
-          height: "100%",
-          playerVars,
-          events: {
-            onStateChange: (event) => {
-              if (event.data === 1) {
-                clearWatchdog();
-                setLoaderVisible(false);
-                document.getElementById("streamNotice")?.classList.remove("open");
-              } else if (event.data === 3) {
-                setLoaderVisible(true, "⏳ Buffering Video...");
-              }
-              onYtStateChange(event);
-            },
-            onError: () => {
-              clearWatchdog();
-              setLoaderVisible(false);
-              if (typeof onFailure === "function") {
-                onFailure();
-              } else {
-                document.getElementById("streamNotice").classList.add("open");
-              }
-            }
-          }
-        };
-        if (videoId) cfg.videoId = videoId;
-        ytPlayer = new YT.Player("ytApiTarget", cfg);
-      } else {
-        clearWatchdog();
-        setLoaderVisible(false);
-        if (videoId) {
-          ytWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media"></iframe>`;
-        } else {
-          ytWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(playlistId)}&index=${index}&autoplay=1&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&iv_load_policy=3" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media"></iframe>`;
-        }
-      }
-    }
-
-    function loadYouTubePlaylist(playlistId, index = 0, onFailure = null) {
-      loadYouTubeSource({ playlistId, index }, onFailure);
-    }
-
-    function playShowEpisode(show, seasonIdx, indexWithinSeason) {
-      playPopSound(780, 0.1);
-      activeShow = show;
-      activeLiveIndex = -1;
-      activeSeasonIndex = seasonIdx;
-      activeEpisodeIndex = indexWithinSeason;
-
-      const season = show.seasons[seasonIdx] || show.seasons[0];
-      const marathonItems = getSeasonItems(season);
-      const totalInSeason = getSeasonCount(season);
-      const hasNextInShow = (indexWithinSeason + 1 < totalInSeason) || (show.seasons.length > 1);
-
-      const theater = document.getElementById("theaterOverlay");
-      const notice = document.getElementById("streamNotice");
-      const completeOverlay = document.getElementById("episodeCompleteOverlay");
-      const nextBtn = document.getElementById("nextEpisodeBtn");
-      const completeNextBtn = document.getElementById("completeNextBtn");
-
-      notice.classList.remove("open");
-      completeOverlay.classList.remove("open");
-
-      document.getElementById("nextChannelBtn").style.display = "none";
+      const nextBtn = document.getElementById("nextEpBtn");
+      nextBtn.style.display = idx + 1 < show.episodes.length ? "inline-flex" : "none";
       document.getElementById("rewindBtn").style.display = "inline-flex";
-      document.getElementById("forwardBtn").style.display = "inline-flex";
-      document.getElementById("playPauseBtn").textContent = "⏸️ Pause";
-      document.getElementById("progressFill").style.width = "0%";
-
-      if (marathonItems) {
-        const item = marathonItems[indexWithinSeason] || marathonItems[0];
-        recordWatchedProgress(show, seasonIdx, indexWithinSeason, indexWithinSeason + 1);
-        document.getElementById("playingLabel").textContent = `${show.emoji} ${item.title}`;
-
-        if (hasNextInShow) {
-          nextBtn.style.display = "inline-flex";
-          nextBtn.textContent = "⏭️ Next Marathon";
-          completeNextBtn.style.display = "inline-flex";
-          completeNextBtn.textContent = "⏭️ Next Marathon";
-        } else {
-          nextBtn.style.display = "none";
-          completeNextBtn.style.display = "none";
-        }
-
-        theater.classList.add("open");
-        loadYouTubeSource({ videoId: item.videoId }, () => {
-          document.getElementById("streamNotice").classList.add("open");
-        });
-      } else {
-        const globalIndex = (season.startIndex || 0) + indexWithinSeason;
-        recordWatchedProgress(show, seasonIdx, indexWithinSeason, globalIndex + 1);
-        document.getElementById("playingLabel").textContent = `${show.emoji} ${show.title} — Episode ${globalIndex + 1}`;
-
-        if (hasNextInShow) {
-          nextBtn.style.display = "inline-flex";
-          nextBtn.textContent = "⏭️ Next Episode";
-          completeNextBtn.style.display = "inline-flex";
-          completeNextBtn.textContent = "⏭️ Next Episode";
-        } else {
-          nextBtn.style.display = "none";
-          completeNextBtn.style.display = "none";
-        }
-
-        theater.classList.add("open");
-        loadYouTubeSource({ playlistId: season.playlistId, index: globalIndex }, () => {
-          document.getElementById("streamNotice").classList.add("open");
-        });
-      }
-
-      startProgressTracker();
-      document.getElementById("playPauseBtn").focus();
-    }
-
-    function onYtStateChange(event) {
-      if (event.data === 1) {
-        document.getElementById("playPauseBtn").textContent = "⏸️ Pause";
-        document.getElementById("episodeCompleteOverlay").classList.remove("open");
-      } else if (event.data === 2) {
-        document.getElementById("playPauseBtn").textContent = "▶️ Play";
-      } else if (event.data === 0) {
-        if (activeLiveIndex >= 0) {
-          playNextLiveChannel();
-        } else if (appState.autoNext && activeShow) {
-          playNextEpisode();
-        } else {
-          document.getElementById("episodeCompleteOverlay").classList.add("open");
-          document.getElementById("completeNextBtn").focus();
-        }
-      }
-    }
-
-    function togglePlayPause() {
-      playPopSound(560);
-      if (ytPlayer && typeof ytPlayer.getPlayerState === "function") {
-        const state = ytPlayer.getPlayerState();
-        if (state === 1) {
-          ytPlayer.pauseVideo();
-          document.getElementById("playPauseBtn").textContent = "▶️ Play";
-        } else {
-          ytPlayer.playVideo();
-          document.getElementById("playPauseBtn").textContent = "⏸️ Pause";
-        }
-      }
-    }
-
-    function seekRelative(deltaSec) {
-      playPopSound(620);
-      if (ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
-        const cur = ytPlayer.getCurrentTime() || 0;
-        ytPlayer.seekTo(Math.max(0, cur + deltaSec), true);
-      }
-    }
-
-    function startProgressTracker() {
-      clearInterval(progressInterval);
-      progressInterval = setInterval(() => {
-        if (ytPlayer && typeof ytPlayer.getCurrentTime === "function" && typeof ytPlayer.getDuration === "function") {
-          const dur = ytPlayer.getDuration();
-          const cur = ytPlayer.getCurrentTime();
-          if (dur > 0) {
-            const pct = Math.min(100, (cur / dur) * 100);
-            document.getElementById("progressFill").style.width = `${pct}%`;
-            if (dur - cur <= 1.5 && activeShow) {
-              if (appState.autoNext) {
-                playNextEpisode();
-              } else {
-                ytPlayer.pauseVideo();
-                document.getElementById("episodeCompleteOverlay").classList.add("open");
-              }
-            }
-          }
-        }
-      }, 500);
-    }
-
-    function replayCurrentEpisode() {
-      if (!activeShow) return;
-      document.getElementById("episodeCompleteOverlay").classList.remove("open");
-      if (ytPlayer && typeof ytPlayer.seekTo === "function") {
-        ytPlayer.seekTo(0, true);
-        ytPlayer.playVideo();
-      } else {
-        playShowEpisode(activeShow, activeSeasonIndex, activeEpisodeIndex);
-      }
-    }
-
-    function playNextEpisode() {
-      if (activeLiveIndex >= 0) {
-        playNextLiveChannel();
-        return;
-      }
-      if (!activeShow) return;
-      const season = activeShow.seasons[activeSeasonIndex] || activeShow.seasons[0];
-      const count = getSeasonCount(season);
-      if (activeEpisodeIndex + 1 < count) {
-        playShowEpisode(activeShow, activeSeasonIndex, activeEpisodeIndex + 1);
-      } else {
-        const nextSeason = (activeSeasonIndex + 1) % activeShow.seasons.length;
-        playShowEpisode(activeShow, nextSeason, 0);
-      }
-    }
-
-    function playNextLiveChannel() {
-      const nextIdx = (activeLiveIndex + 1) % VERIFIED_LIVE_CHANNELS.length;
-      playLiveStreamByIndex(nextIdx);
-    }
-
-    function playLiveStreamByIndex(idx) {
-      const ch = VERIFIED_LIVE_CHANNELS[idx] || VERIFIED_LIVE_CHANNELS[0];
-      playPopSound(760, 0.1);
-      activeShow = null;
-      activeLiveIndex = idx;
-      clearInterval(progressInterval);
-      clearWatchdog();
-
-      const theater = document.getElementById("theaterOverlay");
-      const notice = document.getElementById("streamNotice");
-
-      notice.classList.remove("open");
-      document.getElementById("episodeCompleteOverlay").classList.remove("open");
-      document.getElementById("nextEpisodeBtn").style.display = "none";
-      document.getElementById("nextChannelBtn").style.display = "inline-flex";
-      document.getElementById("rewindBtn").style.display = "none";
-      document.getElementById("forwardBtn").style.display = "none";
-      document.getElementById("playPauseBtn").textContent = "⏸️ Pause";
-      document.getElementById("progressFill").style.width = "100%";
-      document.getElementById("playingLabel").textContent = `📡 ${ch.name}`;
-
-      theater.classList.add("open");
-      loadYouTubePlaylist(ch.playlistId, ch.startIndex || 0, () => {
-        document.getElementById("streamNotice").classList.add("open");
-      });
-      document.getElementById("exitTheaterBtn").focus();
-    }
-
-    function dismissStreamNotice() {
-      playPopSound(600);
-      document.getElementById("streamNotice")?.classList.remove("open");
-      if (ytPlayer && typeof ytPlayer.playVideo === "function") {
-        try { ytPlayer.playVideo(); } catch (_) {}
-      }
-    }
-
-
-    function playArchiveItem(item) {
-      playPopSound(740, 0.08);
-      activeShow = null;
-      activeLiveIndex = -1;
-      clearInterval(progressInterval);
-      clearWatchdog();
-
-      const theater = document.getElementById("theaterOverlay");
-      const ytWrap = document.getElementById("ytPlayerWrap");
-      const directBtn = document.getElementById("openArchiveDirectBtn");
-      const directUrl = `https://archive.org/details/${encodeURIComponent(item.identifier)}`;
-
-      document.getElementById("streamNotice").classList.remove("open");
-      document.getElementById("episodeCompleteOverlay").classList.remove("open");
-      document.getElementById("nextEpisodeBtn").style.display = "none";
-      document.getElementById("nextChannelBtn").style.display = "none";
-      document.getElementById("rewindBtn").style.display = "none";
-      document.getElementById("forwardBtn").style.display = "none";
-      document.getElementById("playPauseBtn").style.display = "none";
-      document.getElementById("progressFill").style.width = "100%";
-      document.getElementById("playingLabel").textContent = `${item.emoji} ${item.title} (Ad-Free Archive)`;
-
-      if (directBtn) {
-        directBtn.href = directUrl;
-        directBtn.style.display = "inline-flex";
-      }
-
-      if (ytPlayer && typeof ytPlayer.destroy === "function") {
-        try { ytPlayer.destroy(); } catch (_) {}
-        ytPlayer = null;
-      }
-
-      setLoaderVisible(true, "⏳ Loading Internet Archive...");
-      ytWrap.style.display = "block";
-      ytWrap.classList.add("archive-mode");
-      ytWrap.style.pointerEvents = "auto";
-      ytWrap.style.transform = "none";
-      document.getElementById("kidGlassShield").style.display = "none";
-
-      ytWrap.innerHTML = `<iframe id="archiveIframe" src="https://archive.org/embed/${encodeURIComponent(item.identifier)}" width="100%" height="100%" frameborder="0" webkitallowfullscreen="true" mozallowfullscreen="true" allowfullscreen></iframe>`;
-
-      const frame = document.getElementById("archiveIframe");
-      if (frame) {
-        frame.addEventListener("load", () => {
-          clearWatchdog();
-          setLoaderVisible(false);
-        });
-      }
-
-      streamWatchdog = setTimeout(() => {
-        setLoaderVisible(false);
-        const noticeTitle = document.getElementById("noticeTitle");
-        const noticeDesc = document.getElementById("noticeDesc");
-        if (noticeTitle) noticeTitle.textContent = "Archive Embed Slow or Blocked";
-        if (noticeDesc) noticeDesc.textContent = "This Internet Archive item didn't finish loading within 12 seconds. Tap 'Open Direct on Archive' in the top bar to check it directly.";
-        document.getElementById("streamNotice").classList.add("open");
-      }, 12000);
-
-      theater.classList.add("open");
-      document.getElementById("exitTheaterBtn").focus();
-    }
-
-    function closeTheater() {
-      playPopSound(420);
-      clearInterval(progressInterval);
-      clearWatchdog();
-      setLoaderVisible(false);
-      activeLiveIndex = -1;
-
-      const theater = document.getElementById("theaterOverlay");
-      const ytWrap = document.getElementById("ytPlayerWrap");
-
-      if (ytPlayer && typeof ytPlayer.destroy === "function") {
-        try { ytPlayer.destroy(); } catch (_) {}
-        ytPlayer = null;
-      }
-      ytWrap.style.display = "none";
-      ytWrap.classList.remove("archive-mode");
-      ytWrap.style.pointerEvents = "none";
-      ytWrap.style.transform = "scale(1.16)";
-      const directBtn = document.getElementById("openArchiveDirectBtn");
-      if (directBtn) directBtn.style.display = "none";
-      document.getElementById("kidGlassShield").style.display = "block";
       document.getElementById("playPauseBtn").style.display = "inline-flex";
-      theater.classList.remove("open");
-      renderMainGrid();
+      document.getElementById("forwardBtn").style.display = "inline-flex";
+
+      const stage = document.getElementById("playerStage");
+      stage.innerHTML = `<video id="directVideo" src="${ep.url}" controls autoplay playsinline preload="metadata"></video>`;
+      const vid = document.getElementById("directVideo");
+      vid.onended = () => {
+        if (activeDirectShow && activeDirectIdx + 1 < activeDirectShow.episodes.length) {
+          playDirectEpisode(activeDirectShow, activeDirectIdx + 1);
+        }
+      };
+      document.getElementById("theaterOverlay").classList.add("open");
     }
 
-    function surpriseMe() {
-      const pool = getApprovedShows();
-      if (!pool.length) return;
-      spawnConfetti();
-      playPopSound(880, 0.14);
-      const randomShow = pool[Math.floor(Math.random() * pool.length)];
-      const randomSeason = Math.floor(Math.random() * randomShow.seasons.length);
-      const maxEp = getSeasonCount(randomShow.seasons[randomSeason]);
-      const randomEp = Math.floor(Math.random() * Math.min(12, maxEp));
-      playShowEpisode(randomShow, randomSeason, randomEp);
-    }
-
-    function spawnConfetti() {
-      const colors = ["#f43f5e", "#f59e0b", "#10b981", "#38bdf8", "#a855f7"];
-      for (let i = 0; i < 28; i++) {
-        const dot = document.createElement("div");
-        dot.className = "confetti-dot";
-        dot.style.left = "50%";
-        dot.style.top = "18%";
-        dot.style.background = colors[i % colors.length];
-        dot.style.setProperty("--tx", `${(Math.random() - 0.5) * 520}px`);
-        dot.style.setProperty("--ty", `${(Math.random() - 0.2) * 420}px`);
-        document.body.appendChild(dot);
-        setTimeout(() => dot.remove(), 950);
+    function playNextDirectEpisode() {
+      if (activeDirectShow && activeDirectIdx + 1 < activeDirectShow.episodes.length) {
+        playDirectEpisode(activeDirectShow, activeDirectIdx + 1);
       }
     }
 
-    function toggleTheme() {
-      playPopSound(580);
-      const isNight = document.body.classList.toggle("night-mode");
-      document.getElementById("themeBtn").textContent = isNight ? "☀️ Day" : "🌙 Night";
+    function playArchiveEmbed(item) {
+      activeDirectShow = null;
+      document.getElementById("playingLabel").textContent = `${item.emoji} ${item.title}`;
+      const directBtn = document.getElementById("openDirectBtn");
+      directBtn.href = `https://archive.org/details/${encodeURIComponent(item.identifier)}`;
+      directBtn.style.display = "inline-flex";
+      document.getElementById("nextEpBtn").style.display = "none";
+      document.getElementById("rewindBtn").style.display = "none";
+      document.getElementById("playPauseBtn").style.display = "none";
+      document.getElementById("forwardBtn").style.display = "none";
+
+      const stage = document.getElementById("playerStage");
+      stage.innerHTML = `<iframe src="https://archive.org/embed/${encodeURIComponent(item.identifier)}" allowfullscreen></iframe>`;
+      document.getElementById("theaterOverlay").classList.add("open");
     }
 
-    function getActiveNavScope() {
-      if (document.getElementById("bedtimeModal")?.classList.contains("open")) return document.getElementById("bedtimeModal");
-      if (document.getElementById("pinModal")?.classList.contains("open")) return document.getElementById("pinModal");
-      if (document.getElementById("streamNotice")?.classList.contains("open")) return document.getElementById("streamNotice");
-      if (document.getElementById("episodeCompleteOverlay")?.classList.contains("open")) return document.getElementById("episodeCompleteOverlay");
-      if (document.getElementById("theaterOverlay")?.classList.contains("open")) return document.getElementById("theaterOverlay");
-      if (document.getElementById("episodeModal")?.classList.contains("open")) return document.getElementById("episodeModal");
-      return document;
+    function getVideoEl() { return document.getElementById("directVideo"); }
+    function toggleVideo() {
+      const v = getVideoEl();
+      if (!v) return;
+      if (v.paused) { v.play(); document.getElementById("playPauseBtn").textContent = "⏸️ Pause"; }
+      else { v.pause(); document.getElementById("playPauseBtn").textContent = "▶️ Play"; }
+    }
+    function seekVideo(d) {
+      const v = getVideoEl();
+      if (!v) return;
+      v.currentTime = Math.max(0, (v.currentTime || 0) + d);
+    }
+    function closeTheater() {
+      const v = getVideoEl();
+      if (v) { try { v.pause(); v.src = ""; } catch (_) {} }
+      document.getElementById("playerStage").innerHTML = "";
+      document.getElementById("theaterOverlay").classList.remove("open");
     }
 
-    function focusComponent(el) {
-      if (!el) return;
-      el.focus({ preventScroll: true });
-      el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
-      playPopSound(480, 0.04);
-    }
-
-    document.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse") {
-        document.documentElement.dataset.navMode = "pointer";
-      }
-    }, { passive: true });
-
+    // Capture-phase arrow navigation
     document.addEventListener("keydown", (e) => {
-      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
-        document.documentElement.dataset.navMode = "remote";
-      }
-      if (e.key === "Escape" || e.key === "Backspace") {
-        if (document.getElementById("pinModal").classList.contains("open")) {
-          e.preventDefault();
-          closePinModal();
-          return;
-        }
-        if (document.getElementById("streamNotice").classList.contains("open")) {
-          e.preventDefault();
-          dismissStreamNotice();
-          return;
-        }
-        if (document.getElementById("theaterOverlay").classList.contains("open")) {
-          e.preventDefault();
-          closeTheater();
-          return;
-        }
-        if (document.getElementById("episodeModal").classList.contains("open")) {
-          e.preventDefault();
-          closeEpisodeModal();
-          return;
-        }
-      }
-
-      const key = e.key;
-      const isArrow = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key);
-      const isSelect = key === "Enter" || key === " " || key === "Select";
-
-      if (document.activeElement && document.activeElement.tagName === "INPUT" && !isArrow) return;
-
-      const scope = getActiveNavScope();
-      const items = [...scope.querySelectorAll(".nav-item")].filter((el) => {
-        if (!el.offsetParent) return false;
-        const style = window.getComputedStyle(el);
-        return style.display !== "none" && style.visibility !== "hidden";
-      });
+      if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      const items = [...document.querySelectorAll(".nav-item")].filter((el) => el.offsetParent !== null);
       if (!items.length) return;
-
-      const current = document.activeElement;
-
-      if (isSelect && items.includes(current)) {
-        if (current.tagName !== "BUTTON") {
-          e.preventDefault();
-          current.click();
-        }
-        return;
-      }
-
-      if (!isArrow) return;
+      const idx = items.indexOf(document.activeElement);
+      const next = e.key === "ArrowRight" || e.key === "ArrowDown"
+        ? items[(idx + 1) % items.length]
+        : items[(idx - 1 + items.length) % items.length];
       e.preventDefault();
       e.stopImmediatePropagation();
-
-      if (!items.includes(current)) {
-        focusComponent(items[0]);
-        return;
-      }
-
-      const rect = current.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-
-      let best = null;
-      let bestScore = Infinity;
-
-      for (const el of items) {
-        if (el === current) continue;
-        const r = el.getBoundingClientRect();
-        const tx = r.left + r.width / 2;
-        const ty = r.top + r.height / 2;
-        const dx = tx - cx;
-        const dy = ty - cy;
-
-        if (key === "ArrowRight" && dx <= 6) continue;
-        if (key === "ArrowLeft" && dx >= -6) continue;
-        if (key === "ArrowDown" && dy <= 6) continue;
-        if (key === "ArrowUp" && dy >= -6) continue;
-
-        let score;
-        if (key === "ArrowLeft" || key === "ArrowRight") {
-          const sameRowPenalty = Math.abs(dy) > Math.max(rect.height, r.height) * 0.65 ? Math.abs(dy) * 5.0 : Math.abs(dy) * 1.4;
-          score = Math.abs(dx) + sameRowPenalty;
-        } else {
-          const sameColPenalty = Math.abs(dx) > Math.max(rect.width, r.width) * 0.75 ? Math.abs(dx) * 4.5 : Math.abs(dx) * 1.3;
-          score = Math.abs(dy) + sameColPenalty;
-        }
-
-        if (score < bestScore) {
-          bestScore = score;
-          best = el;
-        }
-      }
-
-      if (best) {
-        focusComponent(best);
-      }
+      next.focus();
     }, { capture: true });
 
-    initInstallUi();
-
-    if ("serviceWorker" in navigator && isHttpOrigin) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
-
-    updateProfileButtons();
-    updateParentUi();
-    renderPinnedRows();
-    renderCategoryBar();
-    renderMainGrid();
+    renderGrid();
   </script>
 </body>
 </html>
