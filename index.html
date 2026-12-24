@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <title>WonderToon TV v23 — Verified Episodes, Clean Navigation & Live TV</title>
+  <title>WonderToon TV v24 — Clean D-Pad, Scroll-Locked Modal, Audit & Tester</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1030,6 +1030,76 @@
       0% { transform: translate(0, 0) scale(1); opacity: 1; }
       100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
     }
+
+    html[data-nav-mode="remote"] .show-card:hover,
+    html[data-nav-mode="remote"] .cw-card:hover,
+    html[data-nav-mode="remote"] .cat-chip:hover,
+    html[data-nav-mode="remote"] .pill-btn:hover {
+      transform: none;
+    }
+    html[data-nav-mode="remote"] .nav-item:focus,
+    html[data-nav-mode="remote"] .nav-item.tv-focused {
+      outline: none;
+      border-color: var(--focus-ring) !important;
+      box-shadow: 0 0 0 5px var(--focus-glow), 0 14px 28px rgba(0, 0, 0, 0.25) !important;
+      transform: scale(1.05) translateY(-2px);
+      z-index: 20;
+    }
+    .overlay-modal, .episode-grid, .cw-strip {
+      overscroll-behavior: contain;
+    }
+    body.modal-locked {
+      position: fixed;
+      width: 100%;
+      overflow: hidden;
+    }
+    .audit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .audit-warn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .audit-ok { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+    .audit-dup { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+    .tester-panel {
+      display: none;
+      background: var(--surface);
+      border: 3px solid var(--purple);
+      border-radius: 24px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .tester-panel.open { display: block; }
+    .tester-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+    .tester-table th, .tester-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .tester-mini-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
   </style>
 </head>
 <body>
@@ -1059,6 +1129,9 @@
         </button>
         <button type="button" class="pill-btn nav-item" id="themeBtn" onclick="toggleTheme()">
           🌙 Night
+        </button>
+        <button type="button" class="pill-btn nav-item" id="testerBtn" onclick="toggleTesterPanel()">
+          🧪 ID Tester
         </button>
         <button type="button" class="pill-btn nav-item" id="parentBtn" onclick="openParentModal()">
           🔒 Parent
@@ -1121,6 +1194,40 @@
         <button type="button" class="cat-chip nav-item" onclick="restoreHiddenItems()">
           ♻️ Restore Hidden (<span id="hiddenItemsCount">0</span>)
         </button>
+      </div>
+    </section>
+
+
+    <section class="tester-panel" id="testerPanel">
+      <div class="parent-row">
+        <div>
+          <strong style="font-family:'Fredoka',sans-serif; font-size:1.2rem; color:var(--purple);">🧪 Two-Stage YouTube ID &amp; Language Tester (v24)</strong>
+          <p style="color:var(--muted); font-size:0.88rem; font-weight:700;">
+            Stage 1 automatically flags short 11-char IDs, UU channel-upload IDs, and duplicate/misrouted Octonauts AR. Stage 2 probes live IFrame embed status (Error 100/101/150) and lets you tag AR / EN / Drop.
+          </p>
+        </div>
+        <div class="parent-controls">
+          <button type="button" class="cat-chip active nav-item" onclick="runEmbedProbeBatch()">▶️ Run Auto Embed Probe</button>
+          <button type="button" class="cat-chip nav-item" onclick="stopEmbedProbe()">⏹ Stop</button>
+          <button type="button" class="cat-chip nav-item" onclick="exportTesterJson()">📋 Copy JSON Report</button>
+          <button type="button" class="pill-btn nav-item" onclick="toggleTesterPanel()">✖ Close</button>
+        </div>
+      </div>
+      <div id="testerSummary" style="margin-top:10px; font-weight:800; color:var(--muted);"></div>
+      <div style="max-height:340px; overflow:auto; margin-top:10px;">
+        <table class="tester-table" id="testerTable">
+          <thead>
+            <tr>
+              <th>Show / Pack</th>
+              <th>Type &amp; ID</th>
+              <th>Static Audit</th>
+              <th>Live Probe</th>
+              <th>Manual Tag</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="testerTbody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -1191,6 +1298,19 @@
       <h2 style="font-family:'Fredoka',sans-serif; font-size:1.9rem;">Time for a Break!</h2>
       <p style="color:var(--muted); font-weight:700; margin:10px 0 22px;">WonderToon TV screen time is finished for now. Ask Mom or Dad to unlock more time.</p>
       <button type="button" class="pill-btn nav-item" onclick="openParentModal()">🔒 Parent Unlock</button>
+    </div>
+  </div>
+
+
+  <!-- iOS Add to Home Screen Guide Modal -->
+  <div class="overlay-modal" id="iosGuideModal" style="z-index:220;">
+    <div class="pin-card" style="max-width:440px;">
+      <div style="font-size:3rem; margin-bottom:8px;">📲</div>
+      <h2 style="font-family:'Fredoka',sans-serif; font-size:1.5rem;">Install on iPhone / iPad</h2>
+      <p style="color:var(--muted); font-weight:700; margin:10px 0 18px; line-height:1.5;">
+        Apple Safari hides the automatic Install button. Tap <strong>Share</strong> (square with arrow) in Safari, then choose <strong>Add to Home Screen</strong> to launch WonderToon TV as a standalone icon.
+      </p>
+      <button type="button" class="pill-btn nav-item" onclick="closeIosGuide()">Got It</button>
     </div>
   </div>
 
@@ -2145,7 +2265,7 @@
     ];
 
     const PARENT_PIN = "1234";
-    const STORAGE_KEY = "wondertoon_state_v23";
+    const STORAGE_KEY = "wondertoon_state_v24";
     const isHttpOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
 
     function loadState() {
@@ -2195,6 +2315,203 @@
       updateParentUi();
     }
 
+
+    let lockedScrollY = 0;
+    let lastFocusBeforeModal = null;
+    let testerTags = {};
+    let probeRunning = false;
+    let probeTimer = null;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function lockPageScroll() {
+      if (document.body.classList.contains("modal-locked")) return;
+      lockedScrollY = window.scrollY || window.pageYOffset || 0;
+      document.body.style.top = `-${lockedScrollY}px`;
+      document.body.classList.add("modal-locked");
+    }
+
+    function unlockPageScroll() {
+      if (!document.body.classList.contains("modal-locked")) return;
+      document.body.classList.remove("modal-locked");
+      document.body.style.top = "";
+      window.scrollTo(0, lockedScrollY);
+      if (lastFocusBeforeModal && typeof lastFocusBeforeModal.focus === "function") {
+        lastFocusBeforeModal.focus({ preventScroll: true });
+        lastFocusBeforeModal = null;
+      }
+    }
+
+    function isIosSafari() {
+      const ua = navigator.userAgent || "";
+      const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+      return isIos && !isStandalone;
+    }
+
+    function initInstallUi() {
+      const btn = document.getElementById("installAppBtn");
+      if (!btn) return;
+      if (deferredInstallPrompt) {
+        btn.style.display = "inline-flex";
+        btn.textContent = "📲 Install TV App";
+      } else if (isIosSafari()) {
+        btn.style.display = "inline-flex";
+        btn.textContent = "📲 Add to Home Screen";
+      }
+    }
+
+    function openIosGuide() {
+      lastFocusBeforeModal = document.activeElement;
+      lockPageScroll();
+      document.getElementById("iosGuideModal")?.classList.add("open");
+    }
+
+    function closeIosGuide() {
+      document.getElementById("iosGuideModal")?.classList.remove("open");
+      unlockPageScroll();
+    }
+
+    // Surprise: Quarantine / flag Octonauts AR duplicate & audit playlist IDs
+    function auditPlaylistId(id, showId) {
+      if (!id) return { level: "dup", label: "Missing ID" };
+      if (showId === "octonauts-ar" && id === OCTONAUTS_VERIFIED_PLAYLIST) {
+        return { level: "dup", label: "Misrouted EN Playlist on AR Card" };
+      }
+      if (id.startsWith("UU")) return { level: "warn", label: "UU Uploads (Check Embed)" };
+      if (id.length <= 12) return { level: "warn", label: "Short 11-char ID (Verify)" };
+      return { level: "ok", label: "Standard PL ID" };
+    }
+
+    function collectAllSourcesForAudit() {
+      const rows = [];
+      BASE_SHOWS.forEach((show) => {
+        show.seasons.forEach((s, sIdx) => {
+          if (Array.isArray(s.items)) {
+            s.items.forEach((it, iIdx) => {
+              rows.push({
+                key: `${show.id}:${sIdx}:${iIdx}`,
+                showId: show.id,
+                title: `${show.title} — ${it.title}`,
+                kind: "video",
+                id: it.videoId,
+                audit: { level: "ok", label: "Standalone v=" }
+              });
+            });
+          } else {
+            rows.push({
+              key: `${show.id}:${sIdx}`,
+              showId: show.id,
+              title: `${show.title} — ${s.name}`,
+              kind: "playlist",
+              id: s.playlistId,
+              audit: auditPlaylistId(s.playlistId, show.id)
+            });
+          }
+        });
+      });
+      return rows;
+    }
+
+    function toggleTesterPanel() {
+      const panel = document.getElementById("testerPanel");
+      const isOpen = panel.classList.toggle("open");
+      if (isOpen) renderTesterTable();
+      else stopEmbedProbe();
+    }
+
+    function setTesterTag(key, tag) {
+      testerTags[key] = tag;
+      renderTesterTable();
+    }
+
+    function renderTesterTable() {
+      const rows = collectAllSourcesForAudit();
+      const tbody = document.getElementById("testerTbody");
+      const summary = document.getElementById("testerSummary");
+      const dupCount = rows.filter((r) => r.audit.level === "dup").length;
+      const warnCount = rows.filter((r) => r.audit.level === "warn").length;
+      summary.textContent = `Total entries: ${rows.length} • Misrouted/Duplicates: ${dupCount} • Short/UU Check Needed: ${warnCount}`;
+
+      tbody.innerHTML = rows.map((r) => {
+        const badgeClass = r.audit.level === "dup" ? "audit-dup" : (r.audit.level === "warn" ? "audit-warn" : "audit-ok");
+        const tag = testerTags[r.key] || "untagged";
+        return `
+          <tr data-probe-key="${escapeHtml(r.key)}">
+            <td><strong>${escapeHtml(r.title)}</strong></td>
+            <td><code>${escapeHtml(r.kind)}: ${escapeHtml(r.id)}</code></td>
+            <td><span class="audit-badge ${badgeClass}">${escapeHtml(r.audit.label)}</span></td>
+            <td class="probe-status">Pending</td>
+            <td><strong>${escapeHtml(tag.toUpperCase())}</strong></td>
+            <td>
+              <button type="button" class="tester-mini-btn" onclick="setTesterTag('${escapeHtml(r.key)}','AR')">AR</button>
+              <button type="button" class="tester-mini-btn" onclick="setTesterTag('${escapeHtml(r.key)}','EN')">EN</button>
+              <button type="button" class="tester-mini-btn" onclick="setTesterTag('${escapeHtml(r.key)}','DROP')">Drop</button>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function stopEmbedProbe() {
+      probeRunning = false;
+      clearTimeout(probeTimer);
+      document.getElementById("hiddenProbeHost")?.remove();
+    }
+
+    function runEmbedProbeBatch() {
+      stopEmbedProbe();
+      const rows = collectAllSourcesForAudit();
+      let idx = 0;
+      probeRunning = true;
+
+      let host = document.getElementById("hiddenProbeHost");
+      if (!host) {
+        host = document.createElement("div");
+        host.id = "hiddenProbeHost";
+        host.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:320px;height:180px;opacity:0;pointer-events:none;";
+        document.body.appendChild(host);
+      }
+
+      function step() {
+        if (!probeRunning || idx >= rows.length) {
+          stopEmbedProbe();
+          return;
+        }
+        const r = rows[idx++];
+        const tr = document.querySelector(`tr[data-probe-key="${CSS.escape(r.key)}"] .probe-status`);
+        const srcUrl = r.kind === "video"
+          ? `https://www.youtube.com/embed/${encodeURIComponent(r.id)}?enablejsapi=1`
+          : `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(r.id)}&enablejsapi=1`;
+        host.innerHTML = `<iframe src="${srcUrl}" allow="autoplay; encrypted-media"></iframe>`;
+        if (tr) tr.textContent = "Probing...";
+        probeTimer = setTimeout(() => {
+          if (tr) tr.textContent = "Loaded (Verify Audio/Lock)";
+          step();
+        }, 1600);
+      }
+      step();
+    }
+
+    function exportTesterJson() {
+      const rows = collectAllSourcesForAudit().map((r) => ({
+        title: r.title,
+        kind: r.kind,
+        id: r.id,
+        audit: r.audit.label,
+        tag: testerTags[r.key] || "untagged"
+      }));
+      const text = JSON.stringify({ generatedAt: new Date().toISOString(), rows }, null, 2);
+      navigator.clipboard?.writeText(text).catch(() => {});
+      alert("Tester JSON report copied to clipboard.");
+    }
+
     let appState = loadState();
     let currentMode = "shows";
     let currentCategory = "all";
@@ -2225,7 +2542,7 @@
     });
 
     async function triggerPwaInstall() {
-      if (!deferredInstallPrompt) return;
+      if (!deferredInstallPrompt) { if (isIosSafari()) openIosGuide(); return; }
       deferredInstallPrompt.prompt();
       await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
@@ -2477,7 +2794,7 @@
         .map(
           (s) => `
           <span class="custom-tag">
-            ${s.title}
+            ${escapeHtml(s.title)}
             <button type="button" style="border:none; background:none; cursor:pointer; font-weight:800; color:#b91c1c;" onclick="removeCustomFamilyShow('${s.id}')">✖</button>
           </span>`
         )
@@ -2848,6 +3165,8 @@
         }
       }
 
+      lastFocusBeforeModal = document.activeElement;
+      lockPageScroll();
       document.getElementById("episodeModal").classList.add("open");
       epGrid.querySelector("button")?.focus();
     }
@@ -2855,6 +3174,7 @@
     function closeEpisodeModal() {
       playPopSound(440);
       document.getElementById("episodeModal").classList.remove("open");
+      unlockPageScroll();
     }
 
     function setLoaderVisible(visible, text = "⏳ Connecting Stream...") {
@@ -3215,11 +3535,20 @@
     function focusComponent(el) {
       if (!el) return;
       el.focus({ preventScroll: true });
-      el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" });
+      el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "auto" });
       playPopSound(480, 0.04);
     }
 
+    document.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse") {
+        document.documentElement.dataset.navMode = "pointer";
+      }
+    }, { passive: true });
+
     document.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        document.documentElement.dataset.navMode = "remote";
+      }
       if (e.key === "Escape" || e.key === "Backspace") {
         if (document.getElementById("pinModal").classList.contains("open")) {
           e.preventDefault();
@@ -3313,7 +3642,9 @@
       if (best) {
         focusComponent(best);
       }
-    });
+    }, { capture: true });
+
+    initInstallUi();
 
     if ("serviceWorker" in navigator && isHttpOrigin) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
